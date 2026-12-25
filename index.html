@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Nước Đi Tốt Nhất · Stockfish 19 · Cờ chớp</title>
+<title>Nước Đi Tốt Nhất · Stockfish 19 · Cờ chớp · Học cờ</title>
 <style>
 :root {
   color-scheme: dark;
@@ -559,6 +559,151 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
   .player .sub { display: none; }
   .clock { min-width: 84px; font-size: 20px; padding: 5px 8px; }
 }
+/* ====================================================================== */
+/* v3: learn mode (lessons, puzzles, puzzle rush)                           */
+/* ====================================================================== */
+.layout[data-mode="learn"] .only-analysis, .layout[data-mode="learn"] .only-blitz,
+.layout[data-mode="learn"] #cardSuggest, .layout[data-mode="learn"] .engine-card { display: none !important; }
+.layout:not([data-mode="learn"]) .only-learn { display: none !important; }
+.layout[data-mode="learn"] .player .badge { margin-inline-start: auto; }
+.layout[data-mode="learn"] .player { min-height: 40px; }
+
+/* board marks used by lessons and puzzles */
+.sq.hl::before { background: rgba(72, 152, 255, 0.5); }
+.sq.ok::before { background: rgba(129, 182, 76, 0.62); }
+.sq.bad::before { background: rgba(230, 70, 60, 0.62); }
+.arrows polygon.hint { fill: rgba(72, 152, 255, 0.88); }
+.arrows polygon.good { fill: rgba(129, 182, 76, 0.9); }
+
+/* learn card */
+.bi { width: 16px; height: 16px; vertical-align: -3px; margin-inline-end: 5px; }
+#cardLearn h2 { margin-bottom: 6px; }
+.learn-intro { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.tiles { display: flex; flex-direction: column; gap: 10px; }
+.tile {
+  display: flex; align-items: center; gap: 14px; text-align: start; width: 100%; padding: 14px 16px;
+  background: var(--card2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+}
+.tile:hover { background: #4d4943; border-color: #6a655e; }
+.tile-pc { width: 44px; height: 44px; flex: none; }
+.tile-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.tile-main > b { font-size: 17px; }
+.tile-main > span { font-size: 13px; color: var(--muted); }
+.tile-main .tile-sub { font-size: 12px; color: var(--faint); }
+.pbar { height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.3); overflow: hidden; margin-top: 4px; }
+.pbar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s; }
+.next-lesson { margin-top: 14px; padding: 12px 14px; background: var(--bg2); border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.nl-label { font-size: 13px; color: var(--muted); font-weight: 700; width: 100%; }
+.nl-sub { font-size: 13px; color: var(--faint); }
+
+.crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 12px; color: var(--muted); }
+.crumb .sep { color: var(--faint); }
+.crumb-btn { border: 0; background: none; padding: 0; color: var(--accent-hi); font-weight: 700; font-size: 13px; }
+.crumb-btn:hover { text-decoration: underline; }
+.crumb-cur { font-weight: 700; color: var(--text); }
+
+/* courses */
+.course { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: var(--card2); overflow: hidden; }
+.course-head { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 12px 14px; border: 0; background: transparent; cursor: pointer; }
+.course-head:hover { background: #4d4943; }
+.course-main { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.course-main > b { font-size: 16px; }
+.course-level { font-size: 12.5px; color: var(--muted); }
+.chev { color: var(--faint); font-size: 14px; }
+.course-desc { margin: 0; padding: 0 14px 10px; font-size: 13.5px; color: var(--muted); }
+.lessons { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.lesson-row { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+.lesson-row:first-child { border-top: 0; }
+.lesson-row.done .ls-num { background: var(--accent); color: #fff; }
+.ls-num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; background: var(--bg2); color: var(--muted); flex: none; }
+.ls-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.ls-main > b { font-size: 14.5px; }
+.ls-main > span { font-size: 12.5px; color: var(--faint); }
+.done-banner { padding: 14px; border-radius: 12px; background: #2f3f26; border: 1px solid var(--accent); margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+.db-title { font-weight: 800; font-size: 16px; }
+.db-text { color: var(--muted); font-size: 14px; }
+
+/* lesson steps */
+.step-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.step-kind { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; color: var(--accent-hi); }
+.step-dots { display: flex; gap: 4px; margin: 8px 0 12px; }
+.step-dots i { flex: 1; height: 5px; border-radius: 3px; background: #4a4641; }
+.step-dots i.past { background: var(--accent); }
+.step-dots i.cur { background: var(--accent-hi); box-shadow: 0 0 0 2px rgba(149, 201, 93, 0.3); }
+.step-body { font-size: 15px; line-height: 1.5; }
+.step-body p { margin: 0 0 10px; }
+.step-body p:last-child { margin-bottom: 0; }
+.step-body b { color: var(--text); }
+.quiz-q { font-weight: 700; margin-top: 12px !important; }
+.quiz-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.quiz-choice {
+  display: flex; align-items: center; gap: 10px; text-align: start; padding: 10px 12px; border-radius: 10px;
+  background: var(--bg2); border: 1px solid var(--border); font-size: 14.5px; font-weight: 600;
+}
+.quiz-choice:hover:not(:disabled) { background: #2f2d29; border-color: #6a655e; }
+.quiz-choice:disabled { cursor: default; opacity: 0.8; }
+.quiz-choice.right { border-color: var(--accent); background: #2f3f26; opacity: 1; }
+.quiz-choice.wrong { border-color: var(--bad); background: #4a2a26; }
+.qc-letter { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; background: var(--card2); flex: none; }
+.quiz-choice.right .qc-letter { background: var(--accent); color: #fff; }
+.quiz-choice.wrong .qc-letter { background: var(--bad); color: #fff; }
+.hint-text { color: #9cc4ff; font-size: 14px; margin-top: 10px !important; }
+.step-status { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg2); border-inline-start: 4px solid var(--border); font-size: 14px; font-weight: 600; }
+.step-status.ok { border-color: var(--accent); color: var(--good); }
+.step-status.bad { border-color: var(--bad); color: var(--bad); }
+.step-status.warn { border-color: var(--warn); color: var(--warn); }
+.step-actions { margin-top: 12px; }
+.step-actions .btn.big { margin-block: 0; }
+.step-nav { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; }
+.step-nav .link-btn { font-size: 13px; }
+.step-nav .link-btn:disabled { opacity: 0.4; text-decoration: none; cursor: default; }
+
+/* puzzles */
+.pz-stats { background: var(--bg2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.pz-rating { display: flex; align-items: baseline; gap: 10px; }
+.pz-rating b { font-size: 34px; font-weight: 800; line-height: 1; }
+.pzr-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 800; }
+.pz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pz-grid span { display: flex; flex-direction: column; font-size: 11.5px; color: var(--muted); text-align: center; }
+.pz-grid span b { font-size: 18px; color: var(--text); }
+.pz-hist { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.hist { display: inline-flex; gap: 3px; }
+.hist i { width: 10px; height: 10px; border-radius: 3px; background: #6a655e; }
+.hist i.w { background: var(--accent); }
+.hist i.l { background: var(--bad); }
+.theme-sel { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+.theme-sel select { width: 100%; }
+.rush-box { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--bg2); }
+.rush-box h3 { margin: 0 0 4px; font-size: 15px; }
+.rush-box p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.rush-box .btn-grid3 { margin: 0; }
+.rush-box .btn { flex-direction: column; gap: 1px; min-height: 54px; }
+.rush-box .btn span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.reset-link { display: block; margin-top: 12px; font-size: 12.5px; color: var(--faint); }
+.pz-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.pz-head b { color: var(--text); }
+.pz-solution { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg2); }
+.pzs-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 800; }
+.pzs-moves { font-size: 15px; font-weight: 700; margin-top: 2px; overflow-wrap: anywhere; }
+.pzs-themes { font-size: 12.5px; color: var(--accent-hi); margin-top: 4px; }
+#cardLearn .btn-grid, #cardLearn .btn-grid3 { margin-top: 12px; }
+#cardLearn .btn-grid3 .btn { font-size: 13px; }
+#cardLearn .hint { margin-top: 10px; }
+
+/* puzzle rush */
+.rush-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg2); border-radius: 12px; margin-bottom: 10px; }
+.rush-score { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+.rush-score b { font-size: 26px; color: var(--text); line-height: 1; }
+.rush-clock { font: 800 28px/1 var(--font); font-variant-numeric: tabular-nums; text-align: center; }
+.rush-clock.low { color: var(--bad); }
+.rush-strikes { display: flex; justify-content: flex-end; gap: 6px; }
+.rush-strikes i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; background: #4a4641; color: #8e8a84; font-size: 14px; }
+.rush-strikes i.x { background: var(--bad); color: #fff; }
+
+@media (max-width: 520px) {
+  .pz-grid { grid-template-columns: repeat(2, 1fr); }
+  .tile-pc { width: 36px; height: 36px; }
+}
 </style>
 </head>
 <body>
@@ -566,13 +711,15 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
 <header class="topbar">
   <div class="brand">
     <svg class="brand-icon" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#pc-wN"></use></svg>
-    <div class="brand-text"><strong>Nước Đi Tốt Nhất</strong><span>Stockfish 19 · Chấm điểm từng nước · Đánh cờ chớp</span></div>
+    <div class="brand-text"><strong>Nước Đi Tốt Nhất</strong><span>Stockfish 19 · Chấm điểm từng nước · Cờ chớp · Học cờ</span></div>
   </div>
   <nav class="modes" role="tablist" aria-label="Chế độ">
     <button type="button" role="tab" class="mode-tab" data-mode-tab="analysis" aria-selected="true">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>Phân tích</button>
     <button type="button" role="tab" class="mode-tab" data-mode-tab="blitz" aria-selected="false">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Cờ chớp</button>
+    <button type="button" role="tab" class="mode-tab" data-mode-tab="learn" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3 1 9l4 2.2V17c0 2.2 3.1 4 7 4s7-1.8 7-4v-5.8l2-1.1V16h2V9L12 3zm5 14c0 .6-1.9 2-5 2s-5-1.4-5-2v-4.7l5 2.7 5-2.7V17z"/></svg>Học cờ</button>
   </nav>
   <button type="button" class="engine-pill" id="enginePill"><i class="dot"></i><span>Đang khởi động engine…</span></button>
 </header>
@@ -605,6 +752,9 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
   <aside class="panel">
     <div class="pane-resizer" id="paneResizer" role="separator" aria-orientation="vertical" tabindex="0"
       aria-label="Độ rộng cột bên phải" title="Kéo sang trái/phải để nới rộng hoặc thu hẹp cột này (nhấp đúp để đặt lại)"><span class="grip"></span></div>
+    <!-- ===== Học cờ ===== -->
+    <div class="card only-learn o1" id="cardLearn"></div>
+
     <!-- ===== Phân tích ===== -->
     <div class="card only-analysis o1" id="cardSide">
       <h2>Bạn cầm quân</h2>
@@ -799,6 +949,16 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
       </ol>
       <p class="hint">Điểm tính theo phía bạn, đơn vị là quân Tốt: +1.00 nghĩa là bạn hơn khoảng một Tốt; #3 là chiếu hết sau 3 nước. Phím tắt: Ctrl+Z hoàn tác · Ctrl+Y làm lại · Esc bỏ chọn công cụ.</p>
       <p class="hint">Bố cục: kéo thanh dọc giữa bàn cờ và cột này để nới rộng cột; kéo thanh ngang dưới bảng gợi ý để kéo dài danh sách. Nhấp đúp vào thanh để đặt lại.</p>
+    </div>
+
+    <div class="card help only-learn o6">
+      <h2>Cách học</h2>
+      <ol>
+        <li><b>Bài học</b> gồm 5 khóa từ “Làm quen với cờ vua” tới “Tàn cuộc cơ bản”. Mỗi bài có lý thuyết, câu hỏi và bài tập ngay trên bàn cờ: kéo quân hoặc bấm quân rồi bấm ô đích để đi.</li>
+        <li><b>Câu đố</b>: tìm nước đi tốt nhất cho bên của bạn (quân của bạn luôn ở phía dưới). Đối phương tự đáp lại; giải đúng ngay lần đầu để tăng Elo câu đố.</li>
+        <li><b>Câu đố tốc độ</b>: giải liên tiếp trong 3 hoặc 5 phút, độ khó tăng dần, sai 3 lần là dừng.</li>
+        <li>Phím tắt: Enter hoặc → để tiếp tục bước kế tiếp · Esc để bỏ chọn quân. Tiến độ và Elo được lưu trên trình duyệt này.</li>
+      </ol>
     </div>
 
     <div class="card help only-blitz o6">
@@ -1908,7 +2068,7 @@ function EngineModule() {
   // ===========================================================================
   // Position model (analysis mode): pos[0..63], index 0 = a8, 63 = h1 (FEN order)
   // ===========================================================================
-  var mode = 'analysis';            // 'analysis' | 'blitz'
+  var mode = 'analysis';            // 'analysis' | 'blitz' | 'learn'
   var state = emptyState();
   var settings = defaultSettings();
   var history = [], hIndex = -1;
@@ -3769,7 +3929,7 @@ function EngineModule() {
     src.start(start);
   }
   function sound(kind) {
-    if (!settings.blitz.sound || mode !== 'blitz' || !audio.ctx) return;
+    if (!settings.blitz.sound || (mode !== 'blitz' && mode !== 'learn') || !audio.ctx) return;
     try {
       var c = audio.ctx, t = c.currentTime + 0.01;
       switch (kind) {
@@ -3792,6 +3952,7 @@ function EngineModule() {
 
   function orient() {
     if (mode === 'blitz') return game ? game.me : (settings.blitz.start === 'position' ? state.me : (settings.blitz.color === 'b' ? 'b' : 'w'));
+    if (mode === 'learn') return learn.board ? learn.board.me : 'w';
     return state.me;
   }
   function modelIndex(d) { return orient() === 'w' ? d : 63 - d; }
@@ -3859,7 +4020,7 @@ function EngineModule() {
   var lastView = null;
   function render() {
     if (!boardEl) return;
-    var view = mode === 'blitz' ? blitzView() : analysisView();
+    var view = mode === 'blitz' ? blitzView() : (mode === 'learn' ? learnView() : analysisView());
     lastView = view;
     var best = view.best, bf = best ? sqIndex(best.slice(0, 2)) : -1, bt = best ? sqIndex(best.slice(2, 4)) : -1;
     var pf = view.premove ? view.premove.from : -1, pt = view.premove ? view.premove.to : -1;
@@ -3872,6 +4033,7 @@ function EngineModule() {
       if (i === view.selected) cls += ' sel';
       if (i === pf || i === pt) cls += ' pre';
       if (i === view.checkSq) cls += ' check';
+      if (view.marks && view.marks[i]) cls += ' ' + view.marks[i];
       if (view.dots.length && view.dots.indexOf(i) >= 0) cls += pc ? ' ring' : ' dot';
       if (pc) cls += ' has-piece';
       if (drag && drag.moved && drag.source === 'board' && drag.from === i) cls += ' drag-src';
@@ -3887,7 +4049,7 @@ function EngineModule() {
     }
     boardEl.classList.toggle('tool-place', mode === 'analysis' && tool !== 'move' && tool !== 'erase');
     boardEl.classList.toggle('tool-erase', mode === 'analysis' && tool === 'erase');
-    boardEl.classList.toggle('play', mode === 'blitz');
+    boardEl.classList.toggle('play', mode === 'blitz' || mode === 'learn');
     drawArrows(view.arrows);
     renderPlayers(view);
     renderControls();
@@ -3960,6 +4122,8 @@ function EngineModule() {
       bottom = kingIcon(me) + '<span class="who">Bạn</span><span class="sub">quân ' + COLOR_NAMES[me] + '</span>' + mat.bottom +
         (myTurn ? '<span class="badge">Đến lượt bạn</span>' : '') +
         '<div class="clock" id="clockBottom" data-color="' + me + '"></div>';
+    } else if (mode === 'learn') {
+      top = learnPlayerHtml(me, 'top'); bottom = learnPlayerHtml(me, 'bottom');
     } else {
       var thinking = !!currentJob;
       top = kingIcon(op) + '<span class="who">Đối phương</span><span class="sub">quân ' + COLOR_NAMES[op] + '</span>' + mat.top +
@@ -4141,6 +4305,8 @@ function EngineModule() {
         var b = bestLineOf(lastResult.job.lines);
         if (b && !b.noEval) ev = evalInfo(b);
       }
+    } else if (mode === 'learn') {
+      hide = true;
     } else {
       var g = game;
       if (!g || !settings.blitz.hints || g.over) hide = !g || !settings.blitz.hints;
@@ -4161,6 +4327,7 @@ function EngineModule() {
 
   // ---------- suggestions list ----------
   function suggSource() {
+    if (mode === 'learn') return { empty: 'Chế độ Học cờ.' };
     if (mode === 'analysis') {
       if (awaitingOpponent) return { empty: 'Nhập nước đáp trả của đối phương để xem gợi ý tiếp theo.' };
       if (!lastResult) return { empty: 'Bấm “Tìm nước tốt nhất”: Stockfish sẽ chấm điểm từng nước đi và xếp từ cao xuống thấp.' };
@@ -4328,6 +4495,7 @@ function EngineModule() {
     renderResult();
     renderSuggestions(true);
     renderBlitzPanel();
+    renderLearnPanel();
     renderMoveList();
     renderEnginePill();
   }
@@ -4388,7 +4556,7 @@ function EngineModule() {
     var el = $('promo');
     if (el && !el.hidden) el.hidden = true;
     if (promoPending) {
-      var blitzMove = !!promoPending.blitz;
+      var blitzMove = !!(promoPending.blitz || promoPending.learn);
       promoPending = null;
       if (blitzMove) render(); else scheduleAuto();
     }
@@ -4400,6 +4568,7 @@ function EngineModule() {
     promoPending = null;
     $('promo').hidden = true;
     if (p.blitz) { if (!userMove(p.blitz + pc.toLowerCase())) render(); return; }
+    if (p.learn) { if (!learnMove(p.learn + pc.toLowerCase())) render(); return; }
     state.pos[p.sq] = pc;
     commit(true);
   }
@@ -4500,6 +4669,7 @@ function EngineModule() {
     if (i < 0) return;
     if (promoPending) closePromotion();
     if (mode === 'blitz') { blitzPointerDown(e, i); return; }
+    if (mode === 'learn') { learnPointerDown(e, i); return; }
     e.preventDefault();
     var pc = state.pos[i];
     drag = {
@@ -4554,6 +4724,7 @@ function EngineModule() {
       else if (!setPremove(d.from, to)) render();
       return;
     }
+    if (d.source === 'learn') { learnPointerUp(d, e); return; }
     if (!d.moved) {
       if (d.source === 'board') handleSquareClick(d.from);
       else setTool(tool === d.piece ? 'move' : d.piece);
@@ -4575,7 +4746,1434 @@ function EngineModule() {
     if (!drag || (drag.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
     drag = null; removeGhost(); hoverSq = -1;
     if (game) game.sel = -1;
+    if (learn.board) learn.board.sel = -1;
     render();
+  }
+
+  // ===========================================================================
+  // Learn mode data: courses & lessons (Vietnamese). Positions use fenOf() so that
+  // sparse boards are never mistyped. Every step is verified offline by the engine.
+  // ===========================================================================
+  function fenOf(map, turn, castle, ep) {
+    var rows = [];
+    for (var r = 8; r >= 1; r--) {
+      var str = '', empty = 0;
+      for (var f = 0; f < 8; f++) {
+        var pc = map['abcdefgh'.charAt(f) + r];
+        if (!pc) { empty++; continue; }
+        if (empty) { str += empty; empty = 0; }
+        str += pc;
+      }
+      if (empty) str += empty;
+      rows.push(str);
+    }
+    return rows.join('/') + ' ' + (turn || 'w') + ' ' + (castle || '-') + ' ' + (ep || '-') + ' 0 1';
+  }
+  var START_POS = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  var EMPTY_POS = '8/8/8/8/8/8/8/8 w - - 0 1';
+
+  var LEARN_COURSES = [
+    // ------------------------------------------------------------------ 1
+    { id: 'basics', title: 'Làm quen với cờ vua', level: 'Mới bắt đầu', icon: 'P',
+      desc: 'Bàn cờ, cách đi của từng quân, các nước đặc biệt, chiếu hết và hòa cờ.',
+      lessons: [
+        { id: 'board', title: 'Bàn cờ và tọa độ', desc: 'Ô sáng, ô tối, tên cột, tên hàng và cách gọi tên từng ô.', steps: [
+          { t: 'text', fen: EMPTY_POS, hl: ['h1', 'a8'], html: '<p>Bàn cờ có <b>64 ô</b> xen kẽ sáng và tối. Khi đặt bàn cờ, ô góc <b>bên phải phía mình luôn là ô sáng</b> (với Trắng là ô h1, với Đen là ô a8).</p><p>Hai ô góc này đang được tô màu trên bàn cờ.</p>' },
+          { t: 'text', fen: EMPTY_POS, hl: ['e4'], arrows: ['e1e4', 'a4e4'], html: '<p>Các <b>cột</b> được gọi tên bằng chữ từ <b>a</b> đến <b>h</b> (trái sang phải theo phía Trắng), các <b>hàng</b> đánh số từ <b>1</b> đến <b>8</b> (từ phía Trắng lên).</p><p>Tên ô = cột + hàng. Ô được tô màu là <b>e4</b>: cột e (thứ năm từ trái sang), hàng 4 (thứ tư từ dưới lên).</p>' },
+          { t: 'find', fen: EMPTY_POS, targets: ['d5'], html: '<p>Thử nhé: hãy <b>bấm vào ô d5</b> trên bàn cờ.</p>', ok: 'Chính xác! d5 là một trong bốn ô trung tâm.', fail: 'Chưa đúng. Cột d là cột thứ tư từ trái sang, hàng 5 đếm từ dưới lên.' },
+          { t: 'find', fen: EMPTY_POS, targets: ['b7'], html: '<p>Thêm một ô nữa: hãy <b>bấm vào ô b7</b>.</p>', ok: 'Đúng rồi! Bạn đã đọc được tọa độ bàn cờ.', fail: 'Chưa đúng. Cột b là cột thứ hai từ trái sang; hàng 7 gần phía Đen.' },
+          { t: 'quiz', fen: EMPTY_POS, hl: ['a1'], q: 'Ô a1 (góc dưới bên trái của Trắng) có màu gì?', choices: [
+            { text: 'Ô sáng', why: 'Không đúng. Hãy nhớ quy tắc “góc phải là ô sáng”: h1 sáng nên a1 phải tối.' },
+            { text: 'Ô tối', ok: true, why: 'Đúng! a1 luôn là ô tối, còn h1 là ô sáng.' }
+          ] },
+          { t: 'text', fen: START_POS, hl: ['d1', 'd8'], html: '<p>Thế cờ ban đầu: mỗi bên có <b>16 quân</b> – 8 Tốt, 2 Xe, 2 Mã, 2 Tượng, 1 Hậu và 1 Vua.</p><p>Mẹo nhớ: <b>Hậu đứng ở ô cùng màu với mình</b> – Hậu trắng ở d1 (ô sáng), Hậu đen ở d8 (ô tối). Vua đứng cạnh Hậu, ở cột e.</p>' },
+          { t: 'quiz', fen: START_POS, hl: ['a1', 'h1', 'a8', 'h8'], q: 'Quân nào đứng ở bốn góc bàn cờ khi bắt đầu ván?', choices: [
+            { text: 'Quân Mã', why: 'Chưa đúng. Mã đứng cạnh Xe, ở các cột b và g.' },
+            { text: 'Quân Xe', ok: true, why: 'Đúng! Xe đứng ở các góc a1, h1, a8, h8.' },
+            { text: 'Quân Tượng', why: 'Chưa đúng. Tượng đứng ở các cột c và f, cạnh Vua và Hậu.' }
+          ] }
+        ] },
+        { id: 'rook', title: 'Quân Xe', desc: 'Đi thẳng theo hàng hoặc cột, bao nhiêu ô tùy ý.', steps: [
+          { t: 'text', fen: fenOf({ d4: 'R' }), arrows: ['d4d8', 'd4d1', 'd4a4', 'd4h4'], html: '<p><b>Xe</b> đi theo <b>đường thẳng</b>: ngang hoặc dọc, bao nhiêu ô tùy ý, nhưng không nhảy qua quân khác.</p><p>Xe trị giá khoảng <b>5 Tốt</b> – rất mạnh ở các cột mở và hàng cuối.</p>' },
+          { t: 'find', fen: fenOf({ d4: 'R', d7: 'p', g4: 'n', e5: 'b', c3: 'p' }), targets: ['d7', 'g4'], html: '<p>Xe trắng ở d4. Hãy <b>bấm vào hai quân đen mà Xe có thể ăn ngay</b>.</p>', ok: 'Chính xác! Xe ăn được Tốt d7 (cùng cột) và Mã g4 (cùng hàng). Tượng e5 và Tốt c3 nằm chéo nên Xe không với tới.', fail: 'Chưa đúng. Xe chỉ ăn quân nằm cùng cột d hoặc cùng hàng 4 với nó.' },
+          { t: 'capture', fen: fenOf({ a1: 'R', a5: 'p', e5: 'p', e2: 'p' }), max: 3, sol: ['a1a5', 'a5e5', 'e5e2'], html: '<p>Bài tập: dùng Xe <b>ăn hết 3 Tốt đen trong 3 nước</b>. Đối phương không đi, bạn cứ đi Xe liên tiếp.</p>', ok: 'Tuyệt vời! Bạn đã ăn hết 3 Tốt chỉ trong 3 nước.', fail: 'Hết số nước cho phép. Gợi ý: a5 → e5 → e2.' },
+          { t: 'capture', fen: fenOf({ h1: 'R', h6: 'p', c6: 'p', c2: 'n', g2: 'p' }), max: 4, sol: ['h1h6', 'h6c6', 'c6c2', 'c2g2'], html: '<p>Khó hơn: <b>ăn hết 4 quân đen trong 4 nước</b>. Hãy tìm thứ tự sao cho mỗi nước đều ăn được một quân.</p>', ok: 'Xuất sắc! Mỗi nước đi đều ăn một quân.', fail: 'Hết số nước. Thứ tự đúng là h6 → c6 → c2 → g2.' }
+        ] },
+        { id: 'bishop', title: 'Quân Tượng', desc: 'Đi chéo và luôn ở trên ô cùng màu.', steps: [
+          { t: 'text', fen: fenOf({ d4: 'B' }), arrows: ['d4a7', 'd4h8', 'd4a1', 'd4g1'], html: '<p><b>Tượng</b> đi theo <b>đường chéo</b>, bao nhiêu ô tùy ý. Vì thế Tượng <b>luôn ở trên ô cùng màu</b> suốt ván cờ: mỗi bên có một Tượng ô sáng và một Tượng ô tối.</p><p>Tượng trị giá khoảng <b>3 Tốt</b>.</p>' },
+          { t: 'find', fen: fenOf({ c1: 'B', g5: 'n', h6: 'p', a3: 'p', c6: 'r' }), targets: ['g5', 'a3'], html: '<p>Tượng trắng ở c1. Hãy <b>bấm vào các quân đen mà Tượng có thể ăn</b> (có 2 quân).</p>', ok: 'Đúng! Tượng ăn được Mã g5 và Tốt a3. Tốt h6 bị Mã g5 che mất, còn Xe c6 ở cùng cột nên Tượng không đi tới được.', fail: 'Chưa đúng. Tượng chỉ ăn quân nằm trên đường chéo của nó và không nhảy qua quân khác.' },
+          { t: 'capture', fen: fenOf({ f1: 'B', c4: 'p', e6: 'p', h3: 'p' }), max: 3, sol: ['f1c4', 'c4e6', 'e6h3'], html: '<p>Dùng Tượng <b>ăn hết 3 Tốt đen trong 3 nước</b>.</p>', ok: 'Tuyệt! Tượng lướt chéo rất nhanh.', fail: 'Hết số nước. Gợi ý: c4 → e6 → h3.' },
+          { t: 'capture', fen: fenOf({ a1: 'B', d4: 'p', g7: 'p', h6: 'n', e3: 'p' }), max: 4, sol: ['a1d4', 'd4g7', 'g7h6', 'h6e3'], html: '<p><b>Ăn hết 4 quân trong 4 nước</b>. Để ý: quân Tượng này chỉ đi được trên ô tối.</p>', ok: 'Xuất sắc!', fail: 'Hết số nước. Thứ tự đúng: d4 → g7 → h6 → e3.' }
+        ] },
+        { id: 'queen', title: 'Quân Hậu', desc: 'Quân mạnh nhất: đi như Xe và Tượng gộp lại.', steps: [
+          { t: 'text', fen: fenOf({ d4: 'Q' }), arrows: ['d4d8', 'd4d1', 'd4a4', 'd4h4', 'd4a7', 'd4h8', 'd4a1', 'd4g1'], html: '<p><b>Hậu</b> là quân mạnh nhất: đi được <b>ngang, dọc và chéo</b>, bao nhiêu ô tùy ý (= Xe + Tượng).</p><p>Hậu trị giá khoảng <b>9 Tốt</b>. Đừng đánh đổi Hậu một cách dễ dãi!</p>' },
+          { t: 'capture', fen: fenOf({ a1: 'Q', a7: 'p', c7: 'p', h2: 'p' }), max: 3, sol: ['a1a7', 'a7c7', 'c7h2'], html: '<p>Dùng Hậu <b>ăn hết 3 Tốt trong 3 nước</b>.</p>', ok: 'Rất tốt! Hậu vừa đi thẳng vừa đi chéo.', fail: 'Hết số nước. Gợi ý: a7 → c7 → h2.' },
+          { t: 'capture', fen: fenOf({ h8: 'Q', b8: 'r', b2: 'n', g2: 'p', d5: 'b' }), max: 4, sol: ['h8b8', 'b8b2', 'b2g2', 'g2d5'], html: '<p><b>Ăn hết 4 quân trong 4 nước</b> với Hậu.</p>', ok: 'Xuất sắc!', fail: 'Hết số nước. Thứ tự đúng: b8 → b2 → g2 → d5.' }
+        ] },
+        { id: 'king', title: 'Quân Vua', desc: 'Đi một ô mỗi hướng và không được đi vào ô bị tấn công.', steps: [
+          { t: 'text', fen: fenOf({ e4: 'K' }), hl: ['d3', 'd4', 'd5', 'e3', 'e5', 'f3', 'f4', 'f5'], html: '<p><b>Vua</b> đi <b>một ô</b> theo mọi hướng. Vua không bao giờ bị ăn: khi Vua bị tấn công mà không thể thoát, bạn bị <b>chiếu hết</b> và thua ván cờ.</p><p>Vua <b>không được đi vào ô đang bị quân đối phương tấn công</b>.</p>' },
+          { t: 'find', fen: fenOf({ e1: 'K', a8: 'k', d8: 'r', g3: 'n' }), targets: ['f2'], html: '<p>Vua trắng ở e1 đang bị Xe d8 và Mã g3 “canh” nhiều ô. <b>Chỉ còn một ô an toàn</b> để Vua đi tới – hãy bấm vào ô đó.</p>', ok: 'Chính xác! d1, d2 bị Xe kiểm soát; e2, f1 bị Mã kiểm soát; chỉ còn f2.', fail: 'Ô đó đang bị tấn công. Hãy xem Xe d8 kiểm soát cột d, còn Mã g3 nhảy tới e2 và f1.' },
+          { t: 'quiz', fen: fenOf({ e4: 'K', e6: 'k' }), hl: ['d5', 'e5', 'f5'], q: 'Hai Vua có thể đứng sát cạnh nhau không?', choices: [
+            { text: 'Có, miễn là không có quân khác', why: 'Không đúng. Vua đi tới ô cạnh Vua đối phương là tự đi vào ô bị chiếu – nước đi không hợp lệ.' },
+            { text: 'Không bao giờ', ok: true, why: 'Đúng! Giữa hai Vua luôn phải có ít nhất một ô trống.' }
+          ] }
+        ] },
+        { id: 'knight', title: 'Quân Mã', desc: 'Đi hình chữ L và là quân duy nhất nhảy qua quân khác.', steps: [
+          { t: 'text', fen: fenOf({ d4: 'N' }), hl: ['b3', 'b5', 'c2', 'c6', 'e2', 'e6', 'f3', 'f5'], html: '<p><b>Mã</b> đi theo hình <b>chữ L</b>: 2 ô thẳng rồi 1 ô ngang (hoặc ngược lại). Mã là quân <b>duy nhất được nhảy qua</b> quân khác.</p><p>Mỗi nước Mã luôn <b>đổi màu ô</b>. Mã trị giá khoảng <b>3 Tốt</b>.</p>' },
+          { t: 'find', fen: fenOf({ e4: 'N', d6: 'p', f2: 'r', e5: 'p', g4: 'b' }), targets: ['d6', 'f2'], html: '<p>Mã trắng ở e4. Hãy <b>bấm vào hai quân đen mà Mã có thể ăn</b>.</p>', ok: 'Đúng! Mã nhảy tới d6 và f2. Tốt e5 và Tượng g4 đứng sát bên nhưng Mã không ăn được.', fail: 'Chưa đúng. Hãy đếm 2 ô thẳng + 1 ô ngang từ e4.' },
+          { t: 'capture', fen: fenOf({ b1: 'N', c3: 'p', e4: 'p', g5: 'p', e6: 'p' }), max: 4, sol: ['b1c3', 'c3e4', 'e4g5', 'g5e6'], html: '<p>Dùng Mã <b>ăn hết 4 Tốt trong 4 nước</b>. Mỗi nước phải ăn được một Tốt.</p>', ok: 'Xuất sắc! Bạn đã quen với hình chữ L của Mã.', fail: 'Hết số nước. Thứ tự đúng: c3 → e4 → g5 → e6.' }
+        ] },
+        { id: 'pawn', title: 'Quân Tốt', desc: 'Đi thẳng, ăn chéo, không đi lùi.', steps: [
+          { t: 'text', fen: START_POS, arrows: ['e2e4', 'd2d3'], html: '<p><b>Tốt</b> đi <b>thẳng về phía trước 1 ô</b>. Ở nước đầu tiên, mỗi Tốt được phép đi <b>2 ô</b>. Tốt <b>không bao giờ đi lùi</b>.</p><p>Khác với mọi quân khác, Tốt <b>ăn chéo</b> về phía trước một ô, chứ không ăn thẳng.</p>' },
+          { t: 'play', fen: START_POS, line: ['e2e4'], html: '<p>Hãy đi Tốt e2 <b>tiến 2 ô lên e4</b> – nước mở đầu phổ biến nhất trong cờ vua.</p>', hint: 'Kéo Tốt từ e2 lên e4.', ok: 'Tốt! 1.e4 chiếm trung tâm và mở đường cho Hậu và Tượng.', fail: 'Chưa đúng. Hãy đi đúng Tốt ở cột e lên hai ô (e4).' },
+          { t: 'play', fen: fenOf({ e1: 'K', e8: 'k', e4: 'P', d5: 'p', g5: 'p' }), line: ['e4d5'], html: '<p>Tốt trắng e4 có thể ăn chéo. Hãy <b>ăn Tốt đen d5</b>.</p>', hint: 'Kéo Tốt e4 sang ô d5.', ok: 'Đúng! Tốt ăn chéo một ô về phía trước.', fail: 'Chưa đúng. Tốt ăn chéo: từ e4 ăn sang d5 hoặc f5.' },
+          { t: 'quiz', fen: fenOf({ e1: 'K', e8: 'k', e4: 'P', e5: 'p' }), hl: ['e4', 'e5'], q: 'Tốt trắng e4 và Tốt đen e5 đứng đối mặt. Tốt trắng có thể ăn Tốt đen không?', choices: [
+            { text: 'Có, vì nó ở ngay phía trước', why: 'Không đúng. Tốt không ăn thẳng, nên hai Tốt này chặn nhau.' },
+            { text: 'Không, Tốt chỉ ăn chéo', ok: true, why: 'Đúng! Hai Tốt đối mặt sẽ đứng yên chặn nhau cho tới khi có quân khác can thiệp.' }
+          ] },
+          { t: 'text', fen: fenOf({ e1: 'K', e8: 'k', c7: 'P' }), arrows: ['c7c8'], html: '<p>Khi một Tốt đi tới <b>hàng cuối cùng</b>, nó được <b>phong cấp</b> thành Hậu, Xe, Tượng hoặc Mã (gần như luôn chọn Hậu). Vì vậy một Tốt nhỏ bé cũng có thể quyết định ván cờ!</p>' }
+        ] },
+        { id: 'castling', title: 'Nhập thành', desc: 'Nước đặc biệt đưa Vua vào nơi an toàn và kích hoạt Xe.', steps: [
+          { t: 'text', fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', arrows: ['e1g1', 'h1f1'], html: '<p><b>Nhập thành</b>: Vua đi <b>2 ô</b> về phía Xe, rồi Xe nhảy qua đứng cạnh Vua. Đây là nước duy nhất đi hai quân cùng lúc.</p><p>Điều kiện: Vua và Xe đó <b>chưa từng di chuyển</b>, giữa chúng <b>không có quân</b>, Vua <b>không đang bị chiếu</b> và không đi qua hay đến ô bị tấn công.</p>' },
+          { t: 'play', fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', line: ['e1g1'], html: '<p>Hãy <b>nhập thành cánh Vua (O-O)</b>: kéo Vua từ e1 sang g1, Xe sẽ tự nhảy sang f1.</p>', hint: 'Kéo Vua e1 sang g1.', ok: 'Đúng! Vua đã về góc an toàn, Xe ra cột f.', fail: 'Chưa đúng. Nhập thành cánh Vua là Vua đi 2 ô sang phải: e1 → g1.' },
+          { t: 'play', fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', line: ['e1c1'], html: '<p>Bây giờ hãy <b>nhập thành cánh Hậu (O-O-O)</b>: kéo Vua từ e1 sang c1.</p>', hint: 'Kéo Vua e1 sang c1.', ok: 'Chính xác! Xe a1 nhảy sang d1. Nhập thành cánh Hậu “dài” hơn vì Xe đi 3 ô.', fail: 'Chưa đúng. Nhập thành cánh Hậu là Vua đi 2 ô sang trái: e1 → c1.' },
+          { t: 'quiz', fen: 'r3k2r/pppp1ppp/8/8/1b6/8/PPP2PPP/R3K2R w KQkq - 0 1', hl: ['e1', 'b4'], check: true, q: 'Vua trắng đang bị Tượng b4 chiếu. Trắng có được nhập thành ngay lúc này không?', choices: [
+            { text: 'Được, nhập thành giúp thoát chiếu', why: 'Không đúng. Luật cấm nhập thành khi đang bị chiếu.' },
+            { text: 'Không được', ok: true, why: 'Đúng! Phải thoát chiếu bằng cách khác trước (chặn hoặc đi Vua). Nếu Vua chưa đi, sau này vẫn có thể nhập thành.' }
+          ] }
+        ] },
+        { id: 'enpassant', title: 'Bắt Tốt qua đường', desc: 'Luật đặc biệt nhất của cờ vua: en passant.', steps: [
+          { t: 'text', fen: fenOf({ e1: 'K', e8: 'k', e5: 'P', d5: 'p' }, 'w', '-', 'd6'), hl: ['d5', 'd6'], arrows: ['e5d6'], html: '<p>Tốt đen vừa đi <b>2 ô</b> từ d7 xuống d5, đứng ngay cạnh Tốt trắng e5. Trắng được phép <b>bắt nó như thể nó chỉ đi 1 ô</b>: Tốt e5 ăn chéo sang d6 và Tốt d5 bị loại khỏi bàn cờ.</p><p>Quyền này <b>chỉ có ngay nước kế tiếp</b>. Bỏ qua là mất.</p>' },
+          { t: 'play', fen: fenOf({ e1: 'K', e8: 'k', e5: 'P', d5: 'p' }, 'w', '-', 'd6'), line: ['e5d6'], html: '<p>Hãy <b>bắt Tốt qua đường</b>: kéo Tốt e5 sang ô d6.</p>', hint: 'Kéo Tốt e5 sang ô trống d6.', ok: 'Đúng! Tốt đen d5 đã bị bắt dù Tốt trắng đi tới ô d6.', fail: 'Chưa đúng. Bắt qua đường là đi chéo tới ô mà Tốt đối phương vừa “đi qua”: d6.' }
+        ] },
+        { id: 'promotion', title: 'Phong cấp', desc: 'Tốt tới hàng cuối sẽ biến thành quân mạnh hơn.', steps: [
+          { t: 'play', fen: fenOf({ e1: 'K', a2: 'k', e7: 'P' }), line: ['e7e8q'], html: '<p>Hãy đưa Tốt lên <b>e8 và phong thành Hậu</b>.</p>', hint: 'Kéo Tốt e7 lên e8 rồi chọn Hậu trong bảng hiện ra.', ok: 'Tuyệt! Bạn đã có thêm một Hậu. Một bên có thể có nhiều Hậu cùng lúc.', fail: 'Chưa đúng. Hãy đưa Tốt lên e8 và chọn Hậu (quân mạnh nhất).' },
+          { t: 'quiz', fen: fenOf({ e1: 'K', a2: 'k', e8: 'Q', d1: 'Q' }), q: 'Một bên có thể có 2 Hậu (hay 3 Xe) trên bàn cờ không?', choices: [
+            { text: 'Không, mỗi bên chỉ có 1 Hậu', why: 'Không đúng. Nhờ phong cấp, số lượng quân có thể vượt quá bộ quân ban đầu.' },
+            { text: 'Có, nhờ phong cấp', ok: true, why: 'Đúng! Về lý thuyết một bên có thể có tới 9 Hậu.' }
+          ] }
+        ] },
+        { id: 'check', title: 'Chiếu, chiếu hết và hòa', desc: 'Mục tiêu của ván cờ và các cách kết thúc.', steps: [
+          { t: 'text', fen: fenOf({ e8: 'k', e1: 'R', f1: 'K' }, 'b'), arrows: ['e1e8'], html: '<p>Vua đen đang bị Xe e1 tấn công: đó là <b>chiếu</b>. Bên bị chiếu <b>bắt buộc phải thoát</b> ngay bằng một trong ba cách: <b>đi Vua</b>, <b>chặn</b> đường chiếu, hoặc <b>ăn</b> quân đang chiếu.</p>' },
+          { t: 'play', fen: fenOf({ e8: 'k', a1: 'R', g1: 'K' }), line: ['a1a8'], accept: ['a1a8', 'a1e1'], html: '<p>Hãy dùng Xe <b>chiếu Vua đen</b>.</p>', hint: 'Xe chiếu khi đứng cùng hàng hoặc cùng cột với Vua đen: a8 hoặc e1.', ok: 'Đúng! Vua đen bị chiếu và phải thoát ngay.', fail: 'Nước đó không chiếu Vua. Hãy đưa Xe tới cùng hàng 8 hoặc cùng cột e với Vua đen.' },
+          { t: 'text', fen: fenOf({ e8: 'k', a8: 'R', e6: 'K' }, 'b'), hl: ['d7', 'e7', 'f7', 'd8', 'f8'], html: '<p>Ở đây Vua đen bị Xe a8 chiếu mà <b>không còn cách thoát</b>: các ô d8, f8 bị Xe kiểm soát, d7, e7, f7 bị Vua trắng kiểm soát. Đó là <b>chiếu hết</b> – ván cờ kết thúc, Trắng thắng.</p>' },
+          { t: 'play', fen: fenOf({ e8: 'k', a1: 'R', e6: 'K' }), line: ['a1a8'], mate: true, html: '<p>Đến lượt bạn: hãy <b>chiếu hết Vua đen trong 1 nước</b>.</p>', hint: 'Vua trắng đã khóa hết hàng 7. Chỉ cần Xe chiếu ở hàng 8.', ok: 'Chiếu hết! Đây là mẫu chiếu hết cơ bản nhất với Vua và Xe.', fail: 'Chưa phải chiếu hết. Hãy tìm nước chiếu mà Vua đen không thể thoát.' },
+          { t: 'text', fen: fenOf({ h8: 'k', f7: 'Q', g6: 'K' }, 'b'), hl: ['g8', 'g7', 'h7'], html: '<p>Đen đến lượt nhưng <b>không có nước đi hợp lệ</b> và <b>không bị chiếu</b>: đây là <b>pat</b> – ván cờ <b>HÒA</b> dù Trắng hơn cả một Hậu!</p><p>Các cách hòa khác: thỏa thuận hòa, lặp lại thế cờ 3 lần, 50 nước không ăn quân/không đi Tốt, hoặc không đủ quân để chiếu hết.</p>' },
+          { t: 'quiz', fen: fenOf({ h8: 'k', f7: 'Q', g6: 'K' }, 'b'), q: 'Bạn hơn một Hậu, nhưng đối phương đến lượt mà không còn nước đi hợp lệ và không bị chiếu. Kết quả?', choices: [
+            { text: 'Bạn thắng vì hơn quân', why: 'Không đúng. Hơn quân không quyết định kết quả.' },
+            { text: 'Hòa (pat)', ok: true, why: 'Đúng! Pat là hòa. Khi hơn nhiều quân, hãy luôn để Vua đối phương còn ít nhất một nước đi cho tới khi chiếu hết.' },
+            { text: 'Đối phương phải bỏ lượt', why: 'Không đúng. Trong cờ vua không có bỏ lượt.' }
+          ] }
+        ] },
+        { id: 'values', title: 'Giá trị quân cờ', desc: 'Biết quân nào đáng giá để quyết định đổi quân.', steps: [
+          { t: 'text', fen: START_POS, html: '<p>Giá trị tương đối (tính theo Tốt): <b>Tốt = 1</b>, <b>Mã = 3</b>, <b>Tượng = 3</b>, <b>Xe = 5</b>, <b>Hậu = 9</b>. Vua là vô giá vì mất Vua là thua.</p><p>Trước khi đổi quân, hãy so sánh giá trị hai bên nhận được.</p>' },
+          { t: 'quiz', fen: START_POS, q: 'Bạn đổi một Xe của mình lấy một Mã của đối phương. Ai có lợi về chất?', choices: [
+            { text: 'Bạn', why: 'Không đúng. Xe (5) giá trị hơn Mã (3).' },
+            { text: 'Đối phương', ok: true, why: 'Đúng! Mất Xe lấy Mã (hoặc Tượng) gọi là “mất chất”, thiệt khoảng 2 Tốt.' },
+            { text: 'Hòa nhau', why: 'Không đúng. Hai quân này không cùng giá trị.' }
+          ] },
+          { t: 'quiz', fen: START_POS, q: 'Hai Xe (5 + 5) so với một Hậu (9) – bên nào nhỉnh hơn về giá trị?', choices: [
+            { text: 'Hai Xe', ok: true, why: 'Đúng! Hai Xe = 10 điểm, nhỉnh hơn Hậu một chút; tuy nhiên còn tùy thế cờ cụ thể.' },
+            { text: 'Một Hậu', why: 'Không đúng về mặt số: 9 < 10. Hậu chỉ mạnh hơn khi bàn cờ còn nhiều mục tiêu để tấn công đôi.' }
+          ] },
+          { t: 'quiz', fen: START_POS, q: 'Mã + Tượng (3 + 3) so với Xe + Tốt (5 + 1)?', choices: [
+            { text: 'Tương đương về số điểm', ok: true, why: 'Đúng! Cả hai đều 6 điểm. Ở trung cuộc hai quân nhẹ thường mạnh hơn, ở tàn cuộc Xe + Tốt hay có lợi hơn.' },
+            { text: 'Xe + Tốt hơn hẳn', why: 'Không đúng. Về số điểm hai bên bằng nhau.' }
+          ] }
+        ] }
+      ] },
+    // ------------------------------------------------------------------ 2
+    { id: 'mates', title: 'Chiếu hết cơ bản', level: 'Cơ bản', icon: 'Q',
+      desc: 'Các mẫu chiếu hết quan trọng nhất: Hậu, Xe, hàng cuối, ngạt thở và những cái bẫy ngắn.',
+      lessons: [
+        { id: 'mate-queen', title: 'Chiếu hết bằng Hậu và Vua', desc: 'Ép Vua ra biên bằng Hậu, rồi đưa Vua mình lên giúp.', steps: [
+          { t: 'text', fen: fenOf({ h8: 'k', e6: 'Q', g6: 'K' }), hl: ['g8', 'g7', 'h7'], html: '<p>Hậu một mình không thể chiếu hết; cần <b>Vua mình đứng gần</b> để che các ô thoát. Kỹ thuật: dùng Hậu tạo “<b>cái hộp</b>” thu hẹp dần, ép Vua đối phương ra <b>biên</b>, rồi đưa Vua lên.</p><p>Ở đây Vua trắng g6 canh g7, h7; Hậu chỉ cần chiếu là hết.</p>' },
+          { t: 'play', fen: fenOf({ h8: 'k', e6: 'Q', g6: 'K' }), line: ['e6e8'], mate: true, html: '<p><b>Chiếu hết trong 1 nước.</b></p>', hint: 'Hậu lên hàng 8 (e8): Vua đen không còn ô nào vì g7, h7 đã bị Vua trắng canh.', ok: 'Chiếu hết! Để ý Hậu luôn được Vua bảo vệ hoặc đứng xa tầm Vua đối phương.', fail: 'Chưa phải chiếu hết. Hãy kiểm tra: sau nước chiếu, Vua đen còn ô nào để chạy không?' },
+          { t: 'play', fen: fenOf({ a8: 'k', d7: 'Q', b6: 'K' }), line: ['d7c8'], mate: true, html: '<p>Vua đen đã bị dồn vào góc. <b>Chiếu hết trong 1 nước.</b></p>', hint: 'Hậu chiếu trên hàng 8 (c8 hoặc d8) hoặc đứng sát Vua ở b7.', ok: 'Chiếu hết! Vua trắng b6 đã khóa a7, b7, b8.', fail: 'Chưa phải chiếu hết. Vua đen vẫn còn ô để chạy hoặc có thể ăn Hậu.' },
+          { t: 'text', fen: fenOf({ a8: 'k', c7: 'Q', b6: 'K' }, 'b'), hl: ['a7', 'b7', 'b8'], html: '<p><b>Cảnh báo pat!</b> Ở thế này, Đen đến lượt nhưng không có nước đi nào và không bị chiếu → <b>hòa</b>. Sai lầm kinh điển khi chiếu hết bằng Hậu là lấy hết ô của Vua đối phương quá sớm.</p><p>Quy tắc an toàn: trước mỗi nước Hậu, hãy tự hỏi “Vua đối phương còn ít nhất một ô đi không?”</p>' }
+        ] },
+        { id: 'mate-rook', title: 'Chiếu hết bằng Xe và Vua', desc: 'Dùng đối Vua để dồn Vua đối phương ra biên.', steps: [
+          { t: 'text', fen: fenOf({ e8: 'k', e6: 'K', h1: 'R' }), hl: ['d7', 'e7', 'f7'], arrows: ['h1h8'], html: '<p>Với Xe, Vua mình phải đứng <b>đối diện Vua đối phương</b> (cách một ô, gọi là <b>đối Vua</b>) để khóa toàn bộ hàng phía trước. Khi đó Xe chiếu ở hàng biên là hết.</p>' },
+          { t: 'play', fen: fenOf({ e8: 'k', e6: 'K', h1: 'R' }), line: ['h1h8'], mate: true, html: '<p><b>Chiếu hết trong 1 nước</b> bằng Xe.</p>', hint: 'Xe lên hàng 8.', ok: 'Chiếu hết! Vua e6 canh d7, e7, f7; Xe khóa toàn bộ hàng 8.', fail: 'Chưa phải chiếu hết. Hãy đưa Xe tới hàng mà Vua đen đang đứng.' },
+          { t: 'play', fen: fenOf({ a8: 'k', b6: 'K', f1: 'R' }), line: ['f1f8'], mate: true, html: '<p>Vua đen trong góc, Vua trắng ở b6. <b>Chiếu hết trong 1 nước.</b></p>', hint: 'Xe lên hàng 8.', ok: 'Chiếu hết!', fail: 'Chưa đúng. Vua trắng đã canh a7, b7, b8 – chỉ còn thiếu nước chiếu ở hàng 8.' },
+          { t: 'play', fen: fenOf({ g8: 'k', a2: 'R', b1: 'R', a1: 'K' }), line: ['a2a7', 'g8f8', 'b1b8'], mate: true, html: '<p><b>Chiếu hết “thang cuốn” với hai Xe</b> (2 nước): một Xe cắt hàng 7, Xe kia chiếu ở hàng 8. Hãy đi <b>Xe a2 lên a7</b> trước.</p>', hint: 'Xe a2 lên a7 để khóa hàng 7, sau đó Xe b1 chiếu ở b8.', ok: 'Chiếu hết! Hai Xe thay nhau tiến từng hàng như bậc thang – Vua đối phương không thể tiến lên vì hàng kế tiếp luôn bị cắt.', fail: 'Chưa đúng. Nước đầu cần cắt hàng 7 bằng Xe a2 (a7). Xe b1 lên b7 cũng được nhưng ở bài này hãy dùng Xe a2.' }
+        ] },
+        { id: 'backrank', title: 'Chiếu hết hàng cuối', desc: 'Khi Vua bị chính các Tốt của mình che lối thoát.', steps: [
+          { t: 'text', fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', arrows: ['a1a8'], hl: ['f7', 'g7', 'h7'], html: '<p>Sau khi nhập thành, các Tốt f7-g7-h7 che chở Vua – nhưng cũng <b>chặn luôn lối thoát</b> của nó. Một Xe hoặc Hậu chiếu ở hàng cuối sẽ là <b>chiếu hết hàng cuối</b>, mẫu chiếu hết hay gặp nhất ở cấp độ mới chơi.</p>' },
+          { t: 'play', fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', line: ['a1a8'], mate: true, html: '<p><b>Chiếu hết trong 1 nước.</b></p>', hint: 'Xe a1 lên hàng 8.', ok: 'Chiếu hết hàng cuối!', fail: 'Chưa phải chiếu hết. Hãy chiếu ở hàng 8.' },
+          { t: 'play', fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', line: ['d1d8'], mate: true, html: '<p>Lần này bằng Hậu. <b>Chiếu hết trong 1 nước.</b></p>', hint: 'Hậu d1 lên d8.', ok: 'Chiếu hết!', fail: 'Chưa phải chiếu hết. Hãy chiếu ở hàng 8.' },
+          { t: 'play', fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 b - - 0 1', line: ['h7h6'], accept: ['h7h6', 'h7h5', 'g7g6', 'g7g5', 'f7f6', 'f7f5', 'g8f8'], html: '<p>Đổi vai: bạn cầm <b>Đen</b>. Trắng đe dọa Ra8 chiếu hết. Hãy <b>tạo “lỗ thở”</b> cho Vua.</p>', hint: 'Đẩy một Tốt (h6, g6 hoặc f6) để Vua có ô chạy, hoặc đi Vua sang f8.', ok: 'Đúng! Giờ Vua đã có đường thoát. Tạo lỗ thở sớm (thường là h6/h3) là thói quen tốt khi đối phương còn Xe hoặc Hậu.', fail: 'Nước đó không giúp Vua thoát hiểm trước Ra8+. Hãy mở một ô cho Vua.' }
+        ] },
+        { id: 'smothered', title: 'Chiếu hết ngạt thở', desc: 'Mã chiếu hết một Vua bị chính quân mình vây kín.', steps: [
+          { t: 'text', fen: fenOf({ h8: 'k', g8: 'r', g7: 'p', h7: 'p', f7: 'N', g1: 'K' }, 'b'), hl: ['g8', 'g7', 'h7'], html: '<p>Vua đen bị <b>chính Xe và Tốt của mình</b> vây kín các ô thoát. Mã – quân duy nhất nhảy qua đầu quân khác – chiếu từ f7 và không thể bị ăn: <b>chiếu hết ngạt thở</b>.</p>' },
+          { t: 'play', fen: fenOf({ h8: 'k', f8: 'r', g7: 'p', h7: 'p', h6: 'N', d5: 'Q', g1: 'K' }), line: ['d5g8', 'f8g8', 'h6f7'], mate: true, html: '<p><b>Chiếu hết trong 2 nước</b> – đòn “di sản của Philidor”: thí Hậu để buộc Xe đen tự chặn Vua mình.</p>', hint: 'Hậu chiếu ở g8! Vua không ăn được vì Mã h6 bảo vệ; Xe buộc phải ăn, rồi Mã về f7.', ok: 'Chiếu hết ngạt thở! Thí Hậu Qg8+ buộc Rxg8, rồi Nf7# – một trong những đòn đẹp nhất của cờ vua.', fail: 'Chưa đúng. Hãy nghĩ đến nước thí Hậu để ép Xe đen đứng vào ô g8.' }
+        ] },
+        { id: 'quick-mates', title: 'Những ván cờ ngắn nhất', desc: 'Chiếu hết kẻ ngốc, chiếu hết học trò và cách phòng thủ.', steps: [
+          { t: 'text', fen: 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3', hl: ['e1', 'h4'], html: '<p><b>Chiếu hết kẻ ngốc</b>: 1.f3 e5 2.g4 Qh4# – ván cờ ngắn nhất có thể (2 nước). Bài học: <b>đừng đẩy Tốt f và g sớm</b>, vì chúng là lá chắn của Vua.</p>' },
+          { t: 'play', fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', line: ['h5f7'], mate: true, html: '<p><b>Chiếu hết học trò</b>: Hậu và Tượng cùng nhắm vào f7 – ô yếu nhất của Đen vì chỉ có Vua bảo vệ. Hãy <b>chiếu hết trong 1 nước</b>.</p>', hint: 'Hậu ăn Tốt f7, được Tượng c4 bảo vệ.', ok: 'Chiếu hết! f7 (và f2 của Trắng) là điểm yếu nhất khi khai cuộc.', fail: 'Chưa đúng. Hãy nhìn vào Tốt f7 – nó chỉ được Vua bảo vệ.' },
+          { t: 'play', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3', line: ['g7g6'], accept: ['g7g6', 'd8e7', 'd8f6', 'g8h6'], html: '<p>Bạn cầm <b>Đen</b>. Trắng đe dọa Qxf7#. Hãy <b>phòng thủ</b>!</p>', hint: 'Đuổi Hậu bằng g6, hoặc bảo vệ f7 bằng Qe7, Qf6 hay Nh6.', ok: 'Đúng! Bạn đã hóa giải đòn chiếu hết học trò. Sau này Hậu trắng sẽ mất thời gian chạy, còn bạn phát triển quân nhanh hơn.', fail: 'Nước đó không ngăn được Qxf7#. Hãy bảo vệ f7 hoặc tấn công Hậu trắng.' }
+        ] },
+        { id: 'patterns', title: 'Các mẫu chiếu hết nổi tiếng', desc: 'Anastasia, Ả Rập, Boden và đòn thí mở hàng cuối.', steps: [
+          { t: 'play', fen: fenOf({ h7: 'k', g7: 'p', f8: 'r', e7: 'N', a1: 'R', g2: 'K' }), line: ['a1h1'], mate: true, html: '<p><b>Chiếu hết Anastasia</b>: Mã e7 khóa g8 và g6, Xe chiếu ở cột h. <b>Chiếu hết trong 1 nước.</b></p>', hint: 'Xe a1 sang cột h.', ok: 'Chiếu hết Anastasia! Mã và Xe phối hợp khóa Vua ở biên.', fail: 'Chưa phải chiếu hết. Hãy đưa Xe tới cột của Vua đen.' },
+          { t: 'play', fen: fenOf({ h8: 'k', a7: 'R', f6: 'N', g1: 'K' }), line: ['a7h7'], mate: true, html: '<p><b>Chiếu hết Ả Rập</b>: Mã f6 canh g8 và bảo vệ h7; Xe chiếu ở h7. <b>Chiếu hết trong 1 nước.</b></p>', hint: 'Xe a7 sang h7 – được Mã f6 bảo vệ.', ok: 'Chiếu hết Ả Rập! Mẫu này rất hay gặp trong tàn cuộc Xe + Mã.', fail: 'Chưa phải chiếu hết. Hãy để Xe chiếu ở ô được Mã bảo vệ.' },
+          { t: 'play', fen: '6k1/4bppp/8/q4b2/8/2N5/PP1N1PPP/2KR3R b - - 0 1', line: ['a5c3', 'b2c3', 'e7a3'], mate: true, html: '<p>Bạn cầm <b>Đen</b>. <b>Chiếu hết Boden</b> trong 2 nước: hai Tượng chéo nhau khóa Vua trắng. Bắt đầu bằng một nước thí Hậu!</p>', hint: 'Hậu ăn Mã c3 chiếu! Tốt b2 buộc phải ăn lại, mở đường chéo a3-c1 cho Tượng.', ok: 'Chiếu hết Boden! Hai Tượng kiểm soát hai đường chéo cắt nhau quanh Vua.', fail: 'Chưa đúng. Hãy nghĩ đến việc thí Hậu để kéo Tốt b2 ra khỏi đường chéo a3-c1.' },
+          { t: 'play', fen: '3r2k1/2q2ppp/8/8/8/8/4RPPP/4Q1K1 w - - 0 1', line: ['e2e8', 'd8e8', 'e1e8'], mate: true, html: '<p><b>Thí Xe mở hàng cuối</b> (2 nước): Xe đen d8 là quân phòng thủ duy nhất của hàng 8. Hãy <b>loại bỏ nó</b>.</p>', hint: 'Xe chiếu ở e8! Xe đen buộc phải ăn, rồi Hậu ăn lại chiếu hết.', ok: 'Chiếu hết! Re8+ ép Xe đen rời cột d, Qxe8# kết thúc. Luôn kiểm tra xem hàng cuối của đối phương có bao nhiêu quân bảo vệ.', fail: 'Chưa đúng. Hàng 8 của Đen chỉ có một quân bảo vệ – hãy tấn công thẳng vào đó.' }
+        ] }
+      ] },
+    // ------------------------------------------------------------------ 3
+    { id: 'tactics', title: 'Chiến thuật cơ bản', level: 'Trung cấp', icon: 'N',
+      desc: 'Đòn đôi, ghim, xiên, tấn công mở, đánh lạc hướng và đếm quân – vũ khí để thắng quân.',
+      lessons: [
+        { id: 'fork', title: 'Đòn đôi (Fork)', desc: 'Một quân tấn công hai mục tiêu cùng lúc.', steps: [
+          { t: 'text', fen: fenOf({ e8: 'k', a6: 'q', h7: 'p', d5: 'N', e1: 'K', h2: 'P' }), arrows: ['d5c7'], hl: ['a6', 'e8'], html: '<p><b>Đòn đôi</b>: một quân tấn công <b>hai mục tiêu</b> cùng lúc, đối phương chỉ cứu được một. Mã là “vua” của đòn đôi vì cách đi khó lường.</p><p>Ở đây Nc7+ vừa chiếu Vua vừa tấn công Hậu a6.</p>' },
+          { t: 'play', fen: fenOf({ e8: 'k', a6: 'q', h7: 'p', d5: 'N', e1: 'K', h2: 'P' }), line: ['d5c7', 'e8d8', 'c7a6'], html: '<p>Hãy thực hiện <b>đòn đôi bằng Mã</b> rồi ăn Hậu.</p>', hint: 'Mã nhảy c7 chiếu Vua và tấn công Hậu a6.', ok: 'Thắng Hậu! Đòn đôi “Mã chiếu Vua + ăn quân lớn” xuất hiện ở rất nhiều ván cờ thực tế – hãy luôn để ý các ô Mã có thể chiếu.', fail: 'Chưa đúng. Hãy tìm nước Mã vừa chiếu Vua vừa tấn công Hậu.' },
+          { t: 'play', fen: fenOf({ e1: 'K', h8: 'k', e3: 'P', d5: 'n', f5: 'n' }), line: ['e3e4', 'd5b4', 'e4f5'], html: '<p><b>Đòn đôi bằng Tốt</b>: Tốt là quân rẻ nhất nên đòn đôi của Tốt gần như luôn thắng quân. Hãy tìm nước Tốt.</p>', hint: 'Tốt e3 lên e4 tấn công cả hai Mã d5 và f5.', ok: 'Thắng một quân! Tốt chỉ đáng 1 điểm nhưng đe dọa hai quân 3 điểm.', fail: 'Chưa đúng. Hãy đẩy Tốt tới ô tấn công hai quân đen cùng lúc.' },
+          { t: 'play', fen: fenOf({ e8: 'k', h6: 'b', d1: 'Q', e1: 'K' }), line: ['d1h5', 'e8d7', 'h5h6'], html: '<p><b>Đòn đôi bằng Hậu</b>: hãy tìm nước chiếu đồng thời tấn công Tượng treo ở h6.</p>', hint: 'Hậu tới h5: chiếu chéo tới e8 và nhìn thẳng lên h6.', ok: 'Thắng Tượng! Hậu đi được cả thẳng lẫn chéo nên dễ tạo đòn đôi “chiếu + ăn quân treo”.', fail: 'Chưa đúng. Hãy tìm ô mà Hậu vừa chiếu Vua vừa tấn công Tượng.' },
+          { t: 'quiz', fen: fenOf({ d4: 'N' }), q: 'Quân nào nổi tiếng nhất với đòn đôi?', choices: [
+            { text: 'Quân Xe', why: 'Xe cũng có thể đánh đôi, nhưng không phải quân nổi tiếng nhất.' },
+            { text: 'Quân Mã', ok: true, why: 'Đúng! Đòn đôi bằng Mã rất khó nhìn ra vì Mã tấn công tới 8 ô khác màu với ô nó đứng.' },
+            { text: 'Quân Vua', why: 'Vua đôi khi đánh đôi ở tàn cuộc, nhưng không phải đáp án mong đợi.' }
+          ] }
+        ] },
+        { id: 'pin', title: 'Ghim (Pin)', desc: 'Quân bị ghim không thể rời chỗ vì sẽ lộ quân quý hơn phía sau.', steps: [
+          { t: 'text', fen: fenOf({ d8: 'k', d7: 'n', d1: 'R', e1: 'K' }, 'b'), arrows: ['d1d7'], hl: ['d7', 'd8'], html: '<p><b>Ghim</b>: quân Xe d1 tấn công Mã d7, phía sau Mã là Vua. Mã <b>không được phép đi</b> vì sẽ để Vua bị chiếu – đó là <b>ghim tuyệt đối</b>. Nếu phía sau là Hậu hay Xe (không phải Vua) thì gọi là ghim tương đối.</p><p>Quân bị ghim rất yếu: hãy <b>tấn công thêm</b> vào nó.</p>' },
+          { t: 'play', fen: fenOf({ d8: 'k', d7: 'n', d1: 'R', e2: 'B', e1: 'K' }), line: ['e2b5', 'd8c8', 'b5d7'], html: '<p>Mã d7 đang bị ghim. Hãy <b>tấn công thêm</b> vào nó để thắng quân.</p>', hint: 'Tượng e2 tới b5 nhắm vào d7. Mã không thể chạy!', ok: 'Thắng Mã! Hai quân tấn công vào quân bị ghim chỉ có Vua bảo vệ.', fail: 'Chưa đúng. Hãy đưa Tượng tới ô tấn công Mã d7.' },
+          { t: 'quiz', fen: fenOf({ e8: 'k', c6: 'n', a4: 'B', e1: 'K' }, 'b'), arrows: ['a4e8'], hl: ['c6'], q: 'Tượng a4 ghim Mã c6 vào Vua e8. Đen có được đi Mã c6 không?', choices: [
+            { text: 'Được, nếu Mã ăn quân nào đó', why: 'Không. Mọi nước Mã đều để Vua bị chiếu nên đều không hợp lệ.' },
+            { text: 'Không, vì sẽ lộ Vua', ok: true, why: 'Đúng! Đây là ghim tuyệt đối: quân bị ghim hoàn toàn không được di chuyển.' }
+          ] }
+        ] },
+        { id: 'skewer', title: 'Xiên (Skewer)', desc: 'Ngược với ghim: quân quý đứng trước phải chạy, quân sau bị mất.', steps: [
+          { t: 'text', fen: fenOf({ e8: 'k', h8: 'q', a1: 'R', e1: 'K' }), arrows: ['a1a8'], hl: ['e8', 'h8'], html: '<p><b>Xiên</b>: tấn công một quân quý (thường là Vua), buộc nó phải chạy và <b>để lộ quân phía sau</b>. Ra8+ chiếu Vua; Vua chạy đi thì Xe ăn Hậu h8.</p>' },
+          { t: 'play', fen: fenOf({ e8: 'k', h8: 'q', a1: 'R', e1: 'K' }), line: ['a1a8', 'e8e7', 'a8h8'], html: '<p>Hãy <b>xiên</b> Vua và Hậu đen bằng Xe.</p>', hint: 'Xe lên a8 chiếu. Vua đen che Hậu khỏi ăn lại.', ok: 'Thắng Hậu! Để ý Hậu h8 không thể ăn Xe a8 vì chính Vua đen đứng chắn ở giữa.', fail: 'Chưa đúng. Hãy chiếu Vua trên cùng hàng với Hậu đen.' },
+          { t: 'play', fen: fenOf({ d5: 'k', a8: 'q', h7: 'p', e2: 'B', h1: 'K', h2: 'P' }), line: ['e2f3', 'd5c5', 'f3a8'], html: '<p><b>Xiên bằng Tượng</b>: Vua d5 và Hậu a8 cùng nằm trên một đường chéo. Hãy tận dụng!</p>', hint: 'Tượng tới f3 chiếu trên đường chéo dài.', ok: 'Thắng Hậu! Đường chéo dài a8-h1 là nơi hay xảy ra đòn xiên.', fail: 'Chưa đúng. Hãy đưa Tượng vào đường chéo a8-h1 để chiếu Vua.' }
+        ] },
+        { id: 'discovered', title: 'Tấn công mở và chiếu mở', desc: 'Di chuyển một quân để mở đường cho quân khác tấn công.', steps: [
+          { t: 'text', fen: fenOf({ e8: 'k', g5: 'q', e4: 'N', e1: 'R', f1: 'K' }), arrows: ['e4g5', 'e1e8'], html: '<p><b>Tấn công mở</b>: một quân di chuyển và <b>mở đường</b> cho quân đứng sau nó tấn công. Nếu quân phía sau chiếu Vua thì gọi là <b>chiếu mở</b> – quân di chuyển được “miễn phí” một nước để làm bất cứ điều gì, kể cả ăn Hậu!</p>' },
+          { t: 'play', fen: fenOf({ e8: 'k', g5: 'q', e4: 'N', e1: 'R', f1: 'K' }), line: ['e4g5'], html: '<p>Hãy thực hiện <b>chiếu mở</b> và thắng Hậu.</p>', hint: 'Mã e4 rời cột e (ăn Hậu g5) để Xe e1 chiếu Vua.', ok: 'Thắng Hậu! Đen phải lo thoát chiếu nên không kịp ăn lại Mã.', fail: 'Chưa đúng. Hãy đi Mã sao cho Xe e1 chiếu Vua đồng thời Mã ăn được quân.' },
+          { t: 'play', fen: fenOf({ g8: 'k', a8: 'r', c7: 'q', g7: 'p', h7: 'p', d5: 'N', b3: 'B', f2: 'P', g2: 'P', h2: 'P', g1: 'K' }), line: ['d5c7'], html: '<p>Mã d5 đang che Tượng b3 khỏi Vua g8. Hãy tìm <b>chiếu mở</b> mạnh nhất.</p>', hint: 'Mã ăn Hậu c7 – đồng thời Tượng b3 chiếu Vua g8.', ok: 'Thắng Hậu! Đây là mẫu rất hay gặp sau khi Đen mất Tốt f7.', fail: 'Chưa đúng. Mã rời d5 sẽ mở chiếu từ Tượng b3 – hãy chọn ô ăn được quân lớn nhất.' }
+        ] },
+        { id: 'deflection', title: 'Đánh lạc hướng và thu hút', desc: 'Kéo quân phòng thủ ra khỏi vị trí then chốt.', steps: [
+          { t: 'text', fen: '3r2k1/2q2ppp/8/8/8/8/4RPPP/4Q1K1 w - - 0 1', arrows: ['e2e8'], hl: ['d8'], html: '<p><b>Đánh lạc hướng</b>: buộc một quân phòng thủ rời khỏi nhiệm vụ của nó. Xe d8 là quân duy nhất canh hàng 8. Re8+ ép nó phải ăn và rời cột d – rồi Hậu trắng ăn lại chiếu hết.</p><p><b>Thu hút</b> là anh em của nó: kéo quân đối phương (thường là Vua) <b>tới</b> một ô xấu.</p>' },
+          { t: 'play', fen: '3r2k1/2q2ppp/8/8/8/8/4RPPP/4Q1K1 w - - 0 1', line: ['e2e8', 'd8e8', 'e1e8'], mate: true, html: '<p><b>Chiếu hết trong 2 nước</b> bằng đòn đánh lạc hướng.</p>', hint: 'Xe chiếu e8, ép Xe đen ăn; Hậu ăn lại.', ok: 'Chiếu hết! Quân phòng thủ bị kéo khỏi vị trí thì hàng cuối sụp đổ.', fail: 'Chưa đúng. Hãy tấn công thẳng vào quân phòng thủ duy nhất của hàng 8.' },
+          { t: 'play', fen: fenOf({ h8: 'k', f8: 'r', g7: 'p', h7: 'p', h6: 'N', d5: 'Q', g1: 'K' }), line: ['d5g8', 'f8g8', 'h6f7'], mate: true, html: '<p><b>Thu hút</b>: thí Hậu để kéo Xe đen tới ô g8, nơi nó tự chặn Vua mình. <b>Chiếu hết trong 2 nước.</b></p>', hint: 'Qg8+! Rxg8 Nf7#.', ok: 'Chiếu hết ngạt thở! Thu hút + ngạt thở là bộ đôi kinh điển.', fail: 'Chưa đúng. Hãy thí Hậu ở ô mà Xe đen buộc phải ăn.' }
+        ] },
+        { id: 'hanging', title: 'Quân treo và đếm quân', desc: 'Trước khi ăn, hãy đếm số quân tấn công và bảo vệ.', steps: [
+          { t: 'text', fen: 'rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1', hl: ['h4'], arrows: ['f3h4'], html: '<p><b>Quân treo</b> là quân không được bảo vệ. Hãy luôn rà soát: quân nào của đối phương đang treo, quân nào của mình đang treo?</p><p>Ở đây Hậu đen h4 đứng ngay tầm Mã f3 và không ai bảo vệ.</p>' },
+          { t: 'play', fen: 'rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1', line: ['f3h4'], html: '<p>Hãy <b>ăn quân treo</b>.</p>', hint: 'Mã f3 ăn Hậu h4.', ok: 'Thắng Hậu! Trước mỗi nước, hãy kiểm tra quân vừa đi của đối phương có đang treo không.', fail: 'Chưa đúng. Có một quân rất lớn của Đen đang không được bảo vệ.' },
+          { t: 'quiz', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1', hl: ['f7'], arrows: ['c4f7'], q: 'Trắng có nên chơi Bxf7+ không? Tốt f7 được Vua đen bảo vệ.', choices: [
+            { text: 'Nên, vì chiếu được Vua', why: 'Không. Sau Kxf7 Trắng mất Tượng (3) chỉ đổi được Tốt (1) và nước chiếu không mang lại gì.' },
+            { text: 'Không, 1 quân tấn công – 1 quân bảo vệ, sẽ lỗ chất', ok: true, why: 'Đúng! Quy tắc đếm: nếu số quân tấn công không nhiều hơn số quân bảo vệ (và quân ăn đắt hơn quân bị ăn), đừng ăn.' }
+          ] }
+        ] },
+        { id: 'promo-tactics', title: 'Chiến thuật phong cấp', desc: 'Tốt thông và nghệ thuật phong cấp đúng quân.', steps: [
+          { t: 'play', fen: fenOf({ e1: 'K', g7: 'k', b7: 'P' }), line: ['b7b8q'], html: '<p>Tốt b7 là <b>Tốt thông</b> (không còn Tốt đối phương nào cản). Hãy <b>phong Hậu</b>.</p>', hint: 'Đưa Tốt lên b8 và chọn Hậu.', ok: 'Đúng! Trong tàn cuộc, tạo được Tốt thông thường là chìa khóa để thắng.', fail: 'Chưa đúng. Hãy đẩy Tốt lên hàng 8 và chọn Hậu.' },
+          { t: 'play', fen: fenOf({ a7: 'k', c7: 'P', c6: 'K' }), line: ['c7c8r', 'a7a6', 'c8a8'], mate: true, html: '<p><b>Cẩn thận pat!</b> Phong Hậu ở đây sẽ khiến Vua đen hết nước đi. Hãy tìm cách <b>phong cấp khác để chiếu hết trong 2 nước</b>.</p>', hint: 'Phong Xe! Xe không kiểm soát a6, nên Vua đen còn nước đi – rồi Xe chiếu hết ở a8.', ok: 'Chiếu hết! c8=Q là pat, nhưng c8=R thắng ngay. Phong cấp không phải lúc nào cũng chọn Hậu.', fail: 'Nước đó hoặc gây pat, hoặc không dẫn tới chiếu hết nhanh. Hãy thử phong một quân khác Hậu.' }
+        ] }
+      ] },
+    // ------------------------------------------------------------------ 4
+    { id: 'openings', title: 'Nguyên tắc khai cuộc', level: 'Cơ bản', icon: 'B',
+      desc: 'Trung tâm, phát triển quân, nhập thành sớm và những lỗi mở đầu hay gặp.',
+      lessons: [
+        { id: 'center', title: 'Kiểm soát trung tâm', desc: 'Bốn ô trung tâm là chìa khóa của khai cuộc.', steps: [
+          { t: 'text', fen: START_POS, hl: ['d4', 'e4', 'd5', 'e5'], html: '<p>Bốn ô <b>d4, e4, d5, e5</b> là <b>trung tâm</b>. Quân đứng ở trung tâm kiểm soát nhiều ô nhất và di chuyển sang hai cánh nhanh nhất.</p><p>Nguyên tắc 1: <b>chiếm hoặc kiểm soát trung tâm bằng Tốt</b> ngay từ những nước đầu (1.e4 hoặc 1.d4).</p>' },
+          { t: 'play', fen: START_POS, line: ['e2e4'], accept: ['e2e4', 'd2d4'], html: '<p>Hãy đi một nước <b>chiếm trung tâm bằng Tốt</b>.</p>', hint: 'Đẩy Tốt e hoặc Tốt d lên 2 ô.', ok: 'Đúng! Đây là hai nước mở đầu tốt nhất: chiếm trung tâm và mở đường cho Tượng, Hậu.', fail: 'Nước đó không kiểm soát trung tâm hiệu quả. Hãy đẩy Tốt e2 hoặc d2 lên hai ô.' },
+          { t: 'quiz', fen: 'rnbqkbnr/pppppppp/8/8/7P/8/PPPPPPP1/RNBQKBNR b KQkq - 0 1', hl: ['h4'], q: '1.h4 có phải nước mở đầu tốt không?', choices: [
+            { text: 'Tốt, vì mở đường cho Xe h1', why: 'Không. Xe chưa cần ra sớm, và h4 không kiểm soát trung tâm, lại làm yếu cánh Vua.' },
+            { text: 'Không tốt, vì không liên quan đến trung tâm', ok: true, why: 'Đúng! Các nước Tốt biên ở khai cuộc thường là lãng phí thời gian.' }
+          ] }
+        ] },
+        { id: 'develop', title: 'Phát triển quân', desc: 'Đưa Mã và Tượng ra trước, Hậu để sau.', steps: [
+          { t: 'text', fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', arrows: ['g1f3', 'b1c3', 'f1c4'], html: '<p>Nguyên tắc 2: <b>phát triển quân nhẹ</b> (Mã, Tượng) càng sớm càng tốt, hướng về trung tâm. Mã nên ra f3/c3 (f6/c6), không ra biên.</p><p>Đừng đi một quân nhiều lần khi các quân khác còn chưa ra.</p>' },
+          { t: 'play', fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', line: ['g1f3'], accept: ['g1f3', 'b1c3', 'f1c4', 'f1b5'], html: '<p>Sau 1.e4 e5, hãy <b>phát triển một quân nhẹ</b>.</p>', hint: 'Nf3 là nước phổ biến nhất: tấn công e5 và chuẩn bị nhập thành.', ok: 'Tốt! Nf3 vừa phát triển vừa tấn công Tốt e5. Nc3, Bc4 hay Bb5 cũng đều hợp lý.', fail: 'Nước đó không phát triển quân nhẹ. Hãy đưa Mã hoặc Tượng ra.' },
+          { t: 'quiz', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', q: 'Trắng nên ưu tiên gì tiếp theo?', choices: [
+            { text: 'Đưa Hậu ra tấn công ngay', why: 'Chưa nên. Hậu ra sớm dễ bị quân nhẹ của đối phương đuổi, mất thời gian.' },
+            { text: 'Phát triển Tượng và nhập thành', ok: true, why: 'Đúng! Bc4 hoặc Bb5 rồi O-O là kế hoạch chuẩn mực.' },
+            { text: 'Đẩy Tốt a và h lên', why: 'Không. Các nước Tốt biên không giúp phát triển.' }
+          ] }
+        ] },
+        { id: 'castle-early', title: 'Nhập thành sớm', desc: 'Đưa Vua vào nơi an toàn trước khi mở trận.', steps: [
+          { t: 'text', fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 5', arrows: ['e1g1'], html: '<p>Nguyên tắc 3: <b>nhập thành sớm</b> (thường trước nước 10). Vua ở trung tâm là mục tiêu dễ bị tấn công khi các cột mở ra, còn Xe sau khi nhập thành sẽ tham chiến.</p>' },
+          { t: 'play', fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 5', line: ['e1g1'], html: '<p>Hai quân nhẹ cánh Vua đã ra. Hãy <b>nhập thành</b>.</p>', hint: 'Kéo Vua e1 sang g1.', ok: 'Đúng! Vua đã an toàn và Xe f1 sẵn sàng ra trung tâm.', fail: 'Chưa đúng. Hãy nhập thành cánh Vua: Vua e1 → g1.' }
+        ] },
+        { id: 'queen-early', title: 'Đừng đưa Hậu ra sớm', desc: 'Hậu ra sớm dễ thành mục tiêu cho quân đối phương.', steps: [
+          { t: 'text', fen: 'rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2', hl: ['h5'], html: '<p>Nhiều người mới chơi thích 2.Qh5 để dọa Tốt e5 và f7. Nhưng Hậu ra sớm sẽ bị <b>đuổi đi liên tục</b> bằng những nước phát triển quân có lợi cho đối phương.</p>' },
+          { t: 'play', fen: 'rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2', line: ['b8c6'], html: '<p>Bạn cầm <b>Đen</b>. Hãy <b>bảo vệ Tốt e5 bằng một nước phát triển quân</b>.</p>', hint: 'Mã b8 ra c6 vừa phát triển vừa bảo vệ e5.', ok: 'Đúng! Nc6 bảo vệ e5 và phát triển. Nếu Trắng tiếp tục Bc4 dọa Qxf7#, bạn đã biết cách phòng thủ bằng g6 hoặc Qe7.', fail: 'Nước đó hoặc không bảo vệ e5, hoặc không phát triển quân. Hãy thử Mã b8.' },
+          { t: 'play', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3', line: ['g7g6'], accept: ['g7g6', 'd8e7', 'd8f6', 'g8h6'], html: '<p>Trắng tiếp tục 3.Bc4, dọa Qxf7#. Hãy <b>phòng thủ và tranh thủ đuổi Hậu</b>.</p>', hint: 'g6 vừa chặn Hậu khỏi f7 vừa tấn công nó (nhưng hãy coi chừng Tốt e5 sau Qf3). Qe7, Qf6 hoặc Nh6 cũng bảo vệ được f7.', ok: 'Đúng! Bạn đã hóa giải đòn chiếu hết học trò. Hậu trắng phải mất thêm nước để rút lui.', fail: 'Nước đó không ngăn được Qxf7#. Hãy bảo vệ f7.' }
+        ] },
+        { id: 'italian', title: 'Ván cờ Ý', desc: 'Khai cuộc cổ điển minh họa đủ ba nguyên tắc.', steps: [
+          { t: 'play', fen: START_POS, nogain: true, line: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4'], html: '<p>Hãy chơi <b>Ván cờ Ý</b> cho Trắng: 1.e4 e5 2.Nf3 Nc6 3.Bc4. Máy sẽ đi các nước của Đen.</p>', hint: 'Thứ tự: e4, rồi Nf3, rồi Bc4.', ok: 'Chính xác! Trắng đã chiếm trung tâm (e4), phát triển Mã (Nf3) và Tượng (Bc4) nhắm vào điểm yếu f7, sẵn sàng nhập thành.', fail: 'Chưa đúng thứ tự Ván cờ Ý. Hãy đi: e4 → Nf3 → Bc4.' },
+          { t: 'text', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3', arrows: ['c4f7'], hl: ['f7'], html: '<p>Tượng c4 nhìn thẳng vào <b>f7</b> – điểm yếu bẩm sinh của Đen. Các kế hoạch tiếp theo cho Trắng: <b>c3 và d4</b> để mở trung tâm, hoặc <b>d3, O-O</b> chơi chậm và chắc.</p><p>Đen thường đáp lại bằng 3...Bc5 (Giuoco Piano) hoặc 3...Nf6 (Phòng thủ hai Mã).</p>' },
+          { t: 'play', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3', line: ['f8c5'], accept: ['f8c5', 'g8f6'], html: '<p>Bạn cầm <b>Đen</b>: hãy đáp lại bằng một nước <b>phát triển quân chuẩn mực</b>.</p>', hint: 'Bc5 (Giuoco Piano) hoặc Nf6 (hai Mã).', ok: 'Tốt! Đen phát triển quân cân xứng với Trắng – nền tảng của một khai cuộc lành mạnh.', fail: 'Nước đó không phải nước phát triển chuẩn ở thế này. Hãy đưa Tượng f8 hoặc Mã g8 ra.' }
+        ] },
+        { id: 'mistakes', title: 'Lỗi khai cuộc thường gặp', desc: 'Kiểm tra nhanh những điều không nên làm.', steps: [
+          { t: 'quiz', fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5P2/PPPP2PP/RNBQKBNR b KQkq - 0 2', hl: ['f3'], q: 'Vì sao 2.f3 bị coi là nước yếu?', choices: [
+            { text: 'Vì nó chiếm ô tốt nhất của Mã g1 và làm yếu đường chéo e1–h4', ok: true, why: 'Đúng! Mã mất ô f3, Vua dễ bị chiếu từ h4. Hãy nhớ ván “chiếu hết kẻ ngốc”.' },
+            { text: 'Vì Tốt f3 không được bảo vệ', why: 'Không đúng, f3 được Tốt g2 và e2 bảo vệ. Vấn đề nằm ở chỗ khác.' }
+          ] },
+          { t: 'quiz', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', q: 'Trắng vừa đi Nf3. Nước nào sau đây vi phạm nguyên tắc khai cuộc?', choices: [
+            { text: '3.Bc4', why: 'Bc4 là nước phát triển tốt.' },
+            { text: '3.Ng1', ok: true, why: 'Đúng! Đi lại quân đã phát triển về chỗ cũ là lãng phí hai nước.' },
+            { text: '3.Nc3', why: 'Nc3 là nước phát triển tốt.' }
+          ] },
+          { t: 'quiz', fen: 'rnbqkbnr/ppp2ppp/8/3pp3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3', hl: ['e5', 'd5'], q: 'Đen vừa chơi 2...d5 chấp nhận đổi Tốt. Điều nào ĐÚNG?', choices: [
+            { text: 'Trắng có thể ăn Tốt e5 miễn phí', ok: true, why: 'Đúng! Nxe5 ăn Tốt e5 không được bảo vệ (còn exd5 thì Đen ăn lại bằng Hậu). Luôn kiểm tra quân nào đang treo.' },
+            { text: 'Trắng phải rút Mã về', why: 'Không. Mã f3 không bị đe dọa.' }
+          ] }
+        ] }
+      ] },
+    // ------------------------------------------------------------------ 5
+    { id: 'endgames', title: 'Tàn cuộc cơ bản', level: 'Trung cấp', icon: 'K',
+      desc: 'Vua chủ động, quy tắc ô vuông, phong cấp với Vua hỗ trợ và cách tránh pat.',
+      lessons: [
+        { id: 'king-active', title: 'Vua là quân chiến đấu', desc: 'Khi quân đã ít, Vua phải tham chiến.', steps: [
+          { t: 'text', fen: fenOf({ e1: 'K', e8: 'k', e4: 'P', a2: 'P', h7: 'p', a7: 'p' }), arrows: ['e1d2', 'd2d3', 'd3d4'], html: '<p>Ở trung cuộc Vua phải trốn, nhưng ở <b>tàn cuộc</b> (khi Hậu và phần lớn quân đã đổi) Vua trở thành <b>quân chiến đấu mạnh</b>: hãy đưa Vua ra trung tâm, hộ tống Tốt của mình và ăn Tốt đối phương.</p>' },
+          { t: 'quiz', fen: fenOf({ e1: 'K', e8: 'k', e4: 'P', a2: 'P', h7: 'p', a7: 'p' }), q: 'Trong tàn cuộc Vua + Tốt chống Vua + Tốt, việc quan trọng nhất là gì?', choices: [
+            { text: 'Giấu Vua ở góc cho an toàn', why: 'Không. Ở tàn cuộc hầu như không còn nguy cơ bị chiếu hết, Vua thụ động sẽ thua.' },
+            { text: 'Đưa Vua lên trung tâm thật nhanh', ok: true, why: 'Đúng! Vua chủ động quyết định phần lớn các tàn cuộc Tốt.' }
+          ] }
+        ] },
+        { id: 'square-rule', title: 'Quy tắc ô vuông', desc: 'Vua có bắt kịp Tốt thông không? Trả lời trong 1 giây.', steps: [
+          { t: 'text', fen: fenOf({ a1: 'K', a4: 'P', f4: 'k' }, 'b'), hl: ['a4', 'b4', 'c4', 'd4', 'e4', 'a5', 'e5', 'a6', 'e6', 'a7', 'e7', 'a8', 'b8', 'c8', 'd8', 'e8'], html: '<p><b>Quy tắc ô vuông</b>: vẽ một hình vuông từ ô Tốt tới ô phong cấp (ở đây a4–a8–e8–e4). Nếu Vua đối phương <b>đang ở trong hình vuông, hoặc có thể bước vào khi đến lượt</b>, nó bắt kịp Tốt. Nếu không, Tốt phong cấp.</p><p>Vua đen f4 đang đứng ngoài, nhưng Đen đến lượt có thể bước vào e5 hoặc e4.</p>' },
+          { t: 'quiz', fen: fenOf({ a1: 'K', a4: 'P', f4: 'k' }, 'b'), q: 'Đen đi trước. Vua đen có bắt kịp Tốt a4 không?', choices: [
+            { text: 'Có', ok: true, why: 'Đúng! Ke5 (hoặc Ke4) bước vào hình vuông; Tốt sẽ bị bắt trên đường lên a8.' },
+            { text: 'Không', why: 'Chưa đúng. Hãy kiểm tra: Vua có thể bước vào hình vuông a4–e8 ngay nước này.' }
+          ] },
+          { t: 'quiz', fen: fenOf({ a1: 'K', a4: 'P', f4: 'k' }, 'w'), hl: ['a5', 'b5', 'c5', 'd5', 'a8', 'd8'], q: 'Bây giờ Trắng đi trước (1.a5). Vua đen có bắt kịp không?', choices: [
+            { text: 'Có', why: 'Chưa đúng. Sau 1.a5 hình vuông mới là a5–d8; Vua f4 không thể bước vào (ô e5, e4 nằm ngoài).' },
+            { text: 'Không', ok: true, why: 'Đúng! Tốt a5 chỉ cần 3 nước nữa, Vua đen ở quá xa. Chênh một nước đi là khác biệt giữa thắng và hòa.' }
+          ] }
+        ] },
+        { id: 'kp-promote', title: 'Phong cấp với Vua hỗ trợ', desc: 'Vua đứng trước Tốt là chìa khóa của tàn cuộc Vua + Tốt.', steps: [
+          { t: 'text', fen: fenOf({ e8: 'k', e6: 'P', f6: 'K' }), hl: ['d7', 'e7', 'f7'], html: '<p>Trong tàn cuộc <b>Vua + Tốt chống Vua</b>, hãy đưa Vua lên <b>phía trước hoặc bên cạnh Tốt</b> để giành các ô trước mặt Tốt. Vua trắng f6 đã kiểm soát e7 và f7.</p>' },
+          { t: 'play', fen: fenOf({ e8: 'k', e6: 'P', f6: 'K' }), nogain: true, win: true, line: ['e6e7', 'e8d7', 'f6f7'], html: '<p>Hãy <b>đưa Tốt lên phong cấp</b> an toàn (2 nước của bạn).</p>', hint: 'Đẩy e7 ngay: Vua đen chỉ còn d7, rồi Kf7 bảo vệ ô e8.', ok: 'Chính xác! Sau Kf7, ô e8 được Vua kiểm soát và Tốt phong cấp ở nước sau. Nếu Trắng đi Vua trước mà để Đen giữ e8/e7, ván cờ có thể hòa.', fail: 'Chưa đúng. Hãy đẩy Tốt lên e7 ngay khi Vua đã kiểm soát e7 và f7.' },
+          { t: 'quiz', fen: fenOf({ e8: 'k', e5: 'P', e4: 'K' }), q: 'Vua trắng đứng SAU Tốt (e4). Nhận xét nào đúng?', choices: [
+            { text: 'Rất tốt, Vua bảo vệ Tốt từ phía sau', why: 'Không. Vua phía sau không giành được các ô phía trước Tốt; Đen giữ đối Vua sẽ hòa.' },
+            { text: 'Vua nên vượt lên trước Tốt (d6/f6)', ok: true, why: 'Đúng! Vua trước Tốt cách 2 hàng (hoặc trên hàng 6) thì luôn thắng với Tốt không ở cột biên.' }
+          ] }
+        ] },
+        { id: 'stalemate-trap', title: 'Tránh pat khi hơn quân', desc: 'Lỗi “đau” nhất của người mới: thắng chắc thành hòa.', steps: [
+          { t: 'text', fen: fenOf({ h8: 'k', f7: 'Q', g6: 'K' }, 'b'), hl: ['g8', 'g7', 'h7'], html: '<p>Trắng hơn hẳn một Hậu nhưng vừa chơi Qf7?? – Đen đến lượt, <b>không bị chiếu và không còn nước đi</b> → <b>pat, hòa</b>.</p><p>Trước khi đi nước “ép Vua”, luôn hỏi: Vua đối phương còn nước đi nào không?</p>' },
+          { t: 'quiz', fen: fenOf({ h8: 'k', e6: 'Q', g6: 'K' }), q: 'Trắng đi. Nước nào là SAI LẦM dẫn đến pat?', choices: [
+            { text: 'Qe8', why: 'Qe8 là chiếu hết, không phải pat.' },
+            { text: 'Qf7', ok: true, why: 'Đúng! Qf7 lấy hết ô của Vua đen mà không chiếu → pat.' },
+            { text: 'Qe7', why: 'Qe7 không gây pat (Vua đen còn ô g8), chỉ là nước chậm.' }
+          ] },
+          { t: 'play', fen: fenOf({ h8: 'k', e6: 'Q', g6: 'K' }), line: ['e6e8'], mate: true, html: '<p>Hãy <b>chiếu hết trong 1 nước</b> (và tránh pat!).</p>', hint: 'Qe8 – chiếu ở hàng 8.', ok: 'Chiếu hết! Chiếu là an toàn – pat chỉ xảy ra khi không có chiếu.', fail: 'Chưa phải chiếu hết (hoặc đã gây pat). Hãy chọn nước CHIẾU mà Vua không thoát được.' }
+        ] },
+        { id: 'kq-technique', title: 'Kỹ thuật ép Vua bằng Hậu', desc: 'Dồn Vua ra biên rồi chiếu hết với Vua hỗ trợ.', steps: [
+          { t: 'text', fen: fenOf({ e5: 'k', c3: 'Q', g1: 'K' }), hl: ['d4', 'd5', 'd6', 'e4', 'e6', 'f4', 'f5', 'f6'], html: '<p>Kỹ thuật: đặt Hậu cách Vua đối phương <b>một nước Mã</b> (như c3 với Vua e5) – Hậu khi đó lấy đi nhiều ô nhất mà không bị ăn. Lặp lại để ép Vua ra biên, <b>đưa Vua mình tới gần</b>, rồi chiếu hết. Luôn để Vua đối phương ít nhất một nước đi cho tới lúc chiếu hết.</p>' },
+          { t: 'play', fen: fenOf({ h8: 'k', g6: 'K', b1: 'Q' }), line: ['b1b8'], mate: true, html: '<p>Vua đen đã ở biên, Vua trắng đã tới gần. <b>Chiếu hết trong 1 nước.</b></p>', hint: 'Hậu chiếu ở hàng 8.', ok: 'Chiếu hết! Vua g6 canh g7, h7; Hậu khóa hàng 8.', fail: 'Chưa phải chiếu hết. Vua đen vẫn còn ô để chạy.' },
+          { t: 'play', fen: fenOf({ a8: 'k', b6: 'K', g1: 'Q' }), line: ['g1g8'], mate: true, html: '<p>Một lần nữa: <b>chiếu hết trong 1 nước.</b></p>', hint: 'Hậu chiếu trên hàng 8 hoặc cột a.', ok: 'Chiếu hết! Bạn đã nắm được kỹ thuật chiếu hết bằng Hậu.', fail: 'Chưa phải chiếu hết. Hãy chiếu sao cho Vua a8 không còn ô trống nào.' }
+        ] }
+      ] }
+  ];
+
+  var THEME_NAMES = {
+    mateIn1: 'Chiếu hết trong 1', mateIn2: 'Chiếu hết trong 2', mateIn3: 'Chiếu hết trong 3', mateIn4: 'Chiếu hết trong 4',
+    backRankMate: 'Chiếu hết hàng cuối', smotheredMate: 'Chiếu hết ngạt thở', fork: 'Đòn đôi', knightFork: 'Đòn đôi bằng Mã',
+    queenFork: 'Đòn đôi bằng Hậu', pin: 'Ghim', skewer: 'Xiên', discoveredAttack: 'Tấn công mở', discoveredCheck: 'Chiếu mở',
+    hangingPiece: 'Quân treo', promotion: 'Phong cấp', sacrifice: 'Thí quân', winMaterial: 'Thắng quân', check: 'Chiếu',
+    long: 'Đòn dài', opening: 'Khai cuộc', middlegame: 'Trung cuộc', endgame: 'Tàn cuộc', classic: 'Kinh điển'
+  };
+  // Themes offered in the puzzle filter (in this order)
+  var THEME_FILTER = ['mateIn1', 'mateIn2', 'mateIn3', 'backRankMate', 'smotheredMate', 'fork', 'pin', 'skewer', 'discoveredAttack', 'hangingPiece', 'promotion', 'sacrifice', 'endgame'];
+
+  // Hand-picked classic positions (all verified offline). fen = position with the solver to move.
+  var CLASSIC_PUZZLES = [
+    { fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', moves: ['a1a8'], rating: 450, themes: ['mateIn1', 'backRankMate', 'classic'] },
+    { fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', moves: ['h5f7'], rating: 500, themes: ['mateIn1', 'opening', 'classic'] },
+    { fen: '5r1k/6pp/7N/3Q4/8/8/8/6K1 w - - 0 1', moves: ['d5g8', 'f8g8', 'h6f7'], rating: 1100, themes: ['mateIn2', 'smotheredMate', 'sacrifice', 'classic'] },
+    { fen: '5r2/4N1pk/8/8/8/8/6K1/R7 w - - 0 1', moves: ['a1h1'], rating: 700, themes: ['mateIn1', 'classic'] },
+    { fen: '7k/R7/5N2/8/8/8/8/6K1 w - - 0 1', moves: ['a7h7'], rating: 650, themes: ['mateIn1', 'classic'] },
+    { fen: '6k1/4bppp/8/q4b2/8/2N5/PP1N1PPP/2KR3R b - - 0 1', moves: ['a5c3', 'b2c3', 'e7a3'], rating: 1350, themes: ['mateIn2', 'sacrifice', 'classic'] },
+    { fen: '3r2k1/2q2ppp/8/8/8/8/4RPPP/4Q1K1 w - - 0 1', moves: ['e2e8', 'd8e8', 'e1e8'], rating: 1000, themes: ['mateIn2', 'backRankMate', 'sacrifice', 'classic'] },
+    { fen: '4k3/7p/q7/3N4/8/8/7P/4K3 w - - 0 1', moves: ['d5c7', 'e8d8', 'c7a6'], rating: 750, themes: ['fork', 'knightFork', 'endgame', 'classic'] },
+    { fen: '4k3/8/7b/8/8/8/8/3QK3 w - - 0 1', moves: ['d1h5'], loose: true, rating: 750, themes: ['fork', 'queenFork', 'endgame', 'classic'] },
+    { fen: '4k2q/8/8/8/8/8/8/R3K3 w - - 0 1', moves: ['a1a8', 'e8e7', 'a8h8'], rating: 800, themes: ['skewer', 'endgame', 'classic'] },
+    { fen: '8/k1P5/2K5/8/8/8/8/8 w - - 0 1', moves: ['c7c8r', 'a7a6', 'c8a8'], rating: 1300, themes: ['mateIn2', 'promotion', 'endgame', 'classic'] },
+    { fen: '4k3/8/8/6q1/4N3/8/8/4RK2 w - - 0 1', moves: ['e4g5'], rating: 950, themes: ['discoveredCheck', 'discoveredAttack', 'classic'] },
+    { fen: '3r2k1/5ppp/8/8/8/8/5PPP/3QR1K1 w - - 0 1', moves: ['d1d8'], rating: 500, themes: ['mateIn1', 'backRankMate', 'classic'] }
+  ];
+  // Generated & engine-verified tactical puzzles (fen = position before the opponent's last move `pre`)
+  var GEN_PUZZLES = [{"fen":"r2qr1k1/pb1nbpp1/1ppnp3/3p4/3P4/P1NQ1NP1/1PPBPPB1/3R1RK1 w - - 4 20","pre":"f3g5","moves":["e7g5"],"rating":800,"themes":["opening","winMaterial"]},{"fen":"Q7/5K2/7q/8/5k2/2P5/8/8 b - - 2 56","pre":"h6h2","moves":["a8b8","f4f3","b8h2"],"rating":1175,"themes":["endgame","skewer","check"]},{"fen":"r2qk2r/pbp2p2/1p1p3p/8/4P1nP/2N3b1/PPPN2B1/R6K w kq - 0 20","pre":"c3d5","moves":["d8h4","h1g1","g3h2","g1h1","g4f2"],"rating":1525,"themes":["middlegame","mateIn3","long"]},{"fen":"rnbq1k1r/3p2p1/p1pbp2p/3n1p1Q/2B5/P3P2P/1P1P1PP1/RNB1NRK1 b - - 0 12","pre":"d8h4","moves":["h5h4"],"rating":750,"themes":["opening","pin","hangingPiece"]},{"fen":"r1b1k2r/ppq4p/n4pn1/3Pp1P1/1bB1p3/1K4RN/PP1N1PP1/R1BQ4 b kq - 4 15","pre":"e8g8","moves":["d5d6","c7c4","d2c4"],"rating":1400,"themes":["opening","discoveredAttack","check"]},{"fen":"r2qkbnr/ppp1p1p1/2n1b2p/3p1p2/N7/P2PP2P/1PP1NPP1/R1BQKB1R b KQkq - 1 7","pre":"e8d7","moves":["a4c5","d7e8","c5e6"],"rating":1275,"themes":["opening","fork","check","knightFork"]},{"fen":"8/2k5/p5p1/1r2n3/2pK1Q1P/8/2P2P2/8 w - - 3 48","pre":"f4g5","moves":["e5f3","d4c4","f3g5"],"rating":1300,"themes":["endgame","discoveredAttack","fork","check","knightFork"]},{"fen":"r3qbnr/ppp3p1/3p1k1p/nP3b2/8/5K2/P1PP1PPP/R1B2BNR w - - 0 13","pre":"f3g3","moves":["e8g6","g3f3","g6g4","f3e3","g4e4"],"rating":1600,"themes":["opening","mateIn3","long"]},{"fen":"r3kb1r/pp1q2pp/3p1R2/P1pNp1N1/3nP3/5P2/1PP3P1/R2QK3 b kq - 2 20","pre":"d7b5","moves":["d5c7","e8d8","c7b5"],"rating":1300,"themes":["middlegame","fork","check","knightFork"]},{"fen":"r2k4/p1p5/1q5n/5p2/P4P2/1PP1P2P/2R3P1/4KB1R w K - 1 30","pre":"h1g1","moves":["b6e3","c2e2","e3g1"],"rating":950,"themes":["middlegame","fork","hangingPiece","check","queenFork"]},{"fen":"r1b1kbnr/1ppq1ppp/4p3/p2pP3/2Pn4/2N2Q2/PP3PPP/R1B1KBNR w KQkq - 0 7","pre":"f3e3","moves":["d4c2","e1e2","c2e3"],"rating":1325,"themes":["opening","fork","check","knightFork"]},{"fen":"1rb1k2r/1p1p1p1p/pq3np1/4p3/2P1P3/3B1P2/PP1P3P/R1BQK2R w k - 5 16","pre":"b2b3","moves":["b6d4","c1a3","d4d3"],"rating":1475,"themes":["middlegame","fork","queenFork"]},{"fen":"5k2/1p1r1p2/7R/p1p1B3/2B1P1b1/1P6/P2P4/5RK1 b - - 0 33","pre":"f7f5","moves":["e5f6","d7d5","c4d5","f8e8","d5e6","g4h3","h6h8"],"rating":2100,"themes":["middlegame","mateIn4","long"]},{"fen":"r1b1k3/1pp2qp1/3b4/4nP2/p5P1/P1PP1KP1/1P1N3r/R2Q1R2 w q - 3 23","pre":"f3f4","moves":["e5g4","f4e4","f7e7","e4f3","e7e3","f3g4","e3g3"],"rating":2325,"themes":["middlegame","mateIn4","discoveredCheck","sacrifice","long"]},{"fen":"rnbqkbn1/1pppp1p1/p7/4PN1p/1P4r1/3P4/P1P2PPP/RNBQKB1R b KQq - 0 7","pre":"g4g2","moves":["f1g2"],"rating":775,"themes":["opening","pin","hangingPiece"]},{"fen":"r2qkbnr/pQp1pp1p/1p4p1/8/8/2P3P1/PPn1KP1P/RNB2BNR b kq - 2 9","pre":"c2a1","moves":["b7c6","d8d7","c6a8"],"rating":1250,"themes":["opening","check","winMaterial"]},{"fen":"8/2r2p1p/R1P1kn1R/2p1p3/4P3/3PK3/5PP1/5r2 w - - 4 33","pre":"h6h2","moves":["f6g4","e3f3","g4h2"],"rating":1175,"themes":["middlegame","fork","check","knightFork"]},{"fen":"rn1k1r2/ppp2p1p/1q6/6Q1/1P2P3/3P2P1/P1p2PP1/R3K2R b KQ - 3 17","pre":"b6f6","moves":["g5f6"],"rating":725,"themes":["middlegame","pin","hangingPiece","check"]},{"fen":"r1b2rk1/1p1pn1p1/n2p3p/3P4/8/P1P1p1P1/1B2q2P/2KR3R w - - 0 22","pre":"c1b1","moves":["f8f2","d1d2","e2d2","h1e1","d2b2"],"rating":1725,"themes":["middlegame","mateIn3","long"]},{"fen":"r4k2/p2ppp1p/7N/6Rp/1PP5/1P6/1K5q/1R6 w - - 3 36","pre":"b2c1","moves":["h2f4","c1c2","f4g5"],"rating":1300,"themes":["middlegame","fork","skewer","check","queenFork"]},{"fen":"rnbqkbnr/1p1p1ppp/2p1p3/p7/2N5/2P1PN1P/PP1P1PP1/R1BQKB1R b KQk - 0 6","pre":"d8f6","moves":["c4b6","f6d8","b6a8"],"rating":1500,"themes":["opening","fork","knightFork"]},{"fen":"1rbqr1k1/1ppp1ppp/2nb1n2/4p3/P2P4/2P2N2/PBQ1PPPP/RN2KB1R w KQ - 1 10","pre":"c2d3","moves":["e5e4","d3e3","e4f3"],"rating":1475,"themes":["opening","fork"]},{"fen":"rnbqkb1r/pppp2pp/4p3/5p2/3P1Pn1/4PN2/PPPNB1PP/R1BQK2R w KQkq - 4 7","pre":"e3e4","moves":["g4e3","e1f2","e3d1"],"rating":1500,"themes":["opening","fork","knightFork"]},{"fen":"r1bqkb1r/1p3ppp/p1n1p1n1/3p4/2pP4/2P1PNB1/PPQ1BPPP/RN2K2R w KQkq - 2 11","pre":"f3h4","moves":["g6h4"],"rating":825,"themes":["opening","winMaterial"]},{"fen":"rnbq1b1r/pp1kp1pp/5p1n/3N4/2P1P3/BP3N2/P2P1PPP/R2QK2R b KQ - 0 9","pre":"d8b6","moves":["d5b6"],"rating":725,"themes":["opening","fork","hangingPiece","check","knightFork"]},{"fen":"4kb1r/1p2pb1p/1pn2p2/7Q/2P1P3/rP1n4/P2PKPPP/R4R2 w - - 13 25","pre":"h5h3","moves":["d3f4","e2d1","f4h3"],"rating":1275,"themes":["middlegame","fork","check","knightFork"]},{"fen":"3k4/1Q6/8/8/1p3q2/7P/P5B1/6K1 w - - 5 53","pre":"b7d7","moves":["d8d7"],"rating":400,"themes":["endgame","hangingPiece"]},{"fen":"2r5/2p1kp1r/pp2p1pp/3b4/3P2B1/PP6/3P1P1P/2R1KR2 w - - 0 25","pre":"c1c7","moves":["c8c7"],"rating":475,"themes":["middlegame","hangingPiece"]},{"fen":"1rb1q1kr/pppp3p/3b3Q/3P2B1/3p4/P7/1P3PPP/R3KB1R w KQ - 1 15","pre":"h6e6","moves":["d7e6"],"rating":500,"themes":["middlegame","hangingPiece"]},{"fen":"8/1k6/1p2p1p1/3p3p/p2P4/3NPK2/1r3PP1/6R1 b - - 1 48","pre":"b7a6","moves":["d3b2"],"rating":500,"themes":["endgame","hangingPiece"]},{"fen":"r2r4/q5pk/npp1Q3/p2p4/P2P2P1/2P4B/1P1B2KP/4R3 w - - 1 34","pre":"e6e8","moves":["d8e8"],"rating":550,"themes":["middlegame","hangingPiece"]},{"fen":"4kb1r/rp3p1p/2n4p/1R6/1P4P1/4P2B/2PK1P1P/2R5 w - - 1 22","pre":"c1a1","moves":["a7a1"],"rating":550,"themes":["middlegame","hangingPiece"]},{"fen":"2kr1b1r/pp3pp1/2pp4/6Np/5P2/4P2P/2RNKQP1/7q b - - 1 21","pre":"h1g1","moves":["f2g1"],"rating":575,"themes":["middlegame","hangingPiece"]},{"fen":"r3kr2/pp3p1B/2p5/2np3P/P2N4/P3P3/2P2PP1/4K2R b Kq - 0 18","pre":"f8g8","moves":["h7g8"],"rating":575,"themes":["middlegame","hangingPiece"]},{"fen":"4k3/7p/4Pn2/Rpq2b2/3N1p1P/2B5/4RKP1/8 b - - 0 49","pre":"c5c8","moves":["d4f5"],"rating":575,"themes":["middlegame","hangingPiece"]},{"fen":"r1bq1bnr/pppk2p1/3pp2p/nP3Q2/4P3/2N5/P1PP1PPP/R1B1KBNR w KQ - 0 8","pre":"c3d5","moves":["e6f5"],"rating":600,"themes":["opening","hangingPiece"]},{"fen":"1r2k2r/pb3pb1/npp1p1pp/3p4/3P2P1/N1P1PN1P/PP1B1P1K/R2R4 w k - 2 19","pre":"a3b5","moves":["c6b5"],"rating":600,"themes":["middlegame","hangingPiece"]},{"fen":"r2q2kr/1p4p1/p1pp1pnp/3P4/3PP3/P2P2Pb/1B3PBP/R3QRK1 b - - 5 18","pre":"g6e7","moves":["g2h3"],"rating":600,"themes":["middlegame","hangingPiece"]},{"fen":"1r1qr2k/2pbbpp1/3p1n2/p2P3p/P7/2PQ2P1/PB2PPBP/1R3RK1 w - - 4 23","pre":"d3f5","moves":["d7f5"],"rating":600,"themes":["middlegame","hangingPiece"]},{"fen":"2kr1r2/pp3pb1/2p1pqp1/3p4/7p/PPP1PQ1P/1B1N1PBP/2KR3R w - - 9 18","pre":"f3e4","moves":["d5e4"],"rating":600,"themes":["middlegame","hangingPiece"]},{"fen":"r1bqkb1r/pp2pp1p/2n2n2/2Pp2p1/8/NPP5/PB2PPPP/R2QKBNR b KQkq - 2 6","pre":"d8d6","moves":["c5d6"],"rating":625,"themes":["opening","hangingPiece"]},{"fen":"rnbqkb1r/p1pppppp/5n2/1p6/1P6/B1P5/P2PPPPP/RN1QKBNR w KQkq - 0 4","pre":"d1a4","moves":["b5a4"],"rating":625,"themes":["opening","hangingPiece"]},{"fen":"rnbqk1nr/pp1ppp1p/2p4b/6p1/2N5/1P3N2/P1PPPPPP/R1BQKB1R b KQkq - 3 4","pre":"d8a5","moves":["c4a5"],"rating":625,"themes":["opening","hangingPiece"]},{"fen":"rnbqkbnr/p3pppp/8/2pp4/5P2/4P3/P1PP2PP/RNBQKBNR w KQkq - 0 5","pre":"d1g4","moves":["c8g4"],"rating":625,"themes":["opening","hangingPiece"]},{"fen":"rnbqkb1r/1p1p1pp1/p1p1pn1p/8/P4P2/2PPPN2/1P2B1PP/RNBQK2R w KQkq - 0 8","pre":"f3g5","moves":["h6g5"],"rating":650,"themes":["opening","hangingPiece"]},{"fen":"rnbqkbnr/ppp1ppp1/7p/3p4/P2P1B2/5N2/1PP1PPPP/RN1QKB1R b KQkq - 1 5","pre":"d8d6","moves":["f4d6"],"rating":650,"themes":["opening","hangingPiece"]},{"fen":"1rb1r1k1/1pq2pp1/n3pn1p/2ppN3/2P2Q2/P3P2P/1P1P1PP1/R1B1R1K1 b - - 1 19","pre":"c7c6","moves":["e5c6"],"rating":650,"themes":["middlegame","hangingPiece"]},{"fen":"rn1qk1nr/1bppppbp/1p4p1/p7/2P1PP2/2N2N2/PP1P2PP/R1BQKB1R b KQkq - 2 6","pre":"b7e4","moves":["c3e4"],"rating":650,"themes":["opening","hangingPiece"]},{"fen":"1rbqkb1r/1pp1p1pp/pn6/3p1p2/5P2/1PBPnN1P/P1P1P1P1/1NRQKB1R w Kk - 1 11","pre":"a2a4","moves":["e3d1"],"rating":650,"themes":["opening","hangingPiece"]},{"fen":"r3kbr1/pbp1pp1p/1p4p1/3q1nP1/1P2p3/4P2P/1BPP1P2/R2QK1NR b KQq - 0 12","pre":"d5c5","moves":["b4c5"],"rating":650,"themes":["middlegame","hangingPiece"]},{"fen":"r4r1k/pp4pp/2pb1n2/8/P1B2q2/2N5/1P1B2PP/R2KN2R w - - 4 18","pre":"h2h4","moves":["f4c4"],"rating":650,"themes":["middlegame","hangingPiece"]},{"fen":"rnbqkbnr/pppp3p/4ppp1/8/2P5/2N2NP1/PP1PPP1P/R1BQKB1R b KQkq - 1 4","pre":"f8a3","moves":["b2a3"],"rating":650,"themes":["opening","hangingPiece"]},{"fen":"r3k2r/5ppp/pp6/3pqb2/2p5/P1P1P3/1PQNBP1P/R3R2K w kq - 2 21","pre":"e1d1","moves":["f5c2"],"rating":650,"themes":["middlegame","hangingPiece"]},{"fen":"rnb1kbnr/1p2qppp/p1pp4/4p3/P1B1P3/2N5/1PPPQPPP/R1B1K1NR b KQkq - 1 6","pre":"c8g4","moves":["e2g4"],"rating":675,"themes":["opening","hangingPiece"]},{"fen":"rn1qkb1r/ppp1pppp/5n2/3p4/4P1b1/3PB3/PPP2PPP/RN1QKBNR w KQkq - 3 4","pre":"b1d2","moves":["g4d1"],"rating":675,"themes":["opening","hangingPiece"]},{"fen":"r1bq1rk1/1p1pp1bp/n1p3p1/B4p2/3P1P2/2N2NP1/P1Q1P2P/R3KB1R b KQ - 0 13","pre":"d7d5","moves":["a5d8"],"rating":675,"themes":["opening","hangingPiece"]},{"fen":"r1q1k1B1/1p2p2p/2n3pB/p1p2b2/2Pp2P1/3P4/PP2P2P/RN1Q1RK1 b - - 0 21","pre":"f5d7","moves":["f1f8"],"rating":900,"themes":["middlegame","mateIn1","sacrifice"]},{"fen":"3qkb1r/p1p1pppp/1rn2n2/3P4/P1B5/pPPP2P1/5P1P/R1BQK1NR b KQk - 0 10","pre":"f6g8","moves":["d5c6"],"rating":650,"themes":["opening","hangingPiece"]},{"fen":"r2qk2r/pbp3pp/2n2n2/3pp3/1b6/3PBN1P/1P2BPP1/RN1QK2R w kq - 0 17","pre":"b1c3","moves":["d5d4","e3d2","d4c3"],"rating":1500,"themes":["opening","fork"]},{"fen":"5rk1/1p2qp1p/3p2n1/pNpP2b1/2PpPR2/1P3Pp1/PB1Q4/2KR1B2 w - - 0 26","pre":"b5d4","moves":["g5f4"],"rating":700,"themes":["middlegame","pin","hangingPiece"]},{"fen":"rnbqkb1r/pp2ppp1/2pn3p/3p4/3P1B2/2P5/PPQNPPPP/R3KBNR b KQkq - 3 7","pre":"h8g8","moves":["f4d6"],"rating":825,"themes":["opening","winMaterial"]},{"fen":"r1bq1k1r/1pp3b1/7p/3p1p1B/p1nP4/2P1P2R/PP1Q1NP1/RNB1K3 w Q - 1 19","pre":"f2d1","moves":["c4d2"],"rating":625,"themes":["opening","hangingPiece"]},{"fen":"r7/1b1k4/2p5/4Q1N1/p7/3P2P1/4BP1P/4KR2 b - - 8 48","pre":"a4a3","moves":["e2g4","d7d8","g5f7"],"rating":1025,"themes":["middlegame","mateIn2"]},{"fen":"1rb1kbnr/pp2pppp/2pqn3/8/7P/N4PP1/PPPB1R2/R2QKBN1 w Qk - 3 12","pre":"f2e2","moves":["d6g3","e2f2","g3g1"],"rating":1050,"themes":["opening","fork","hangingPiece","check","queenFork"]},{"fen":"5b1r/2Qkpppp/2p5/1p5P/5Bn1/P4P1b/2P3q1/4K3 b - - 2 29","pre":"d7e8","moves":["c7c8"],"rating":550,"themes":["middlegame","mateIn1"]},{"fen":"rn1qkbnr/pp1b1p1p/3p4/2pNp3/2P1P3/5Q2/PP1P1PPP/R1B1KB1R b KQkq - 0 8","pre":"g8e7","moves":["d5f6"],"rating":675,"themes":["opening","mateIn1","smotheredMate"]},{"fen":"2q5/7P/3p4/6P1/1k6/4p1P1/6K1/8 w - - 0 48","pre":"g2f1","moves":["c8c2","f1g1","c2f2","g1h1","e3e2","h7h8q","e2e1q"],"rating":1950,"themes":["endgame","mateIn4","long"]},{"fen":"1rbqk2r/2p1bppp/4p3/pp1pP2n/7P/P1B1N1P1/1PP1PPB1/R2Q1RK1 b k - 0 14","pre":"e7f6","moves":["e5f6"],"rating":650,"themes":["opening","hangingPiece"]},{"fen":"5bnr/p1p1kp1p/4p1p1/4P3/1P6/2B5/P1PKPP2/3R1bq1 w - - 0 25","pre":"e2e4","moves":["f8h6","f2f4","h6f4","d2e1","f1d3"],"rating":1475,"themes":["middlegame","mateIn3","long"]},{"fen":"3r1r2/p1k2p1p/1p3np1/P7/Q1P1q3/6PP/RP1P1P2/2B2RK1 w - - 4 26","pre":"f1e1","moves":["e4e1"],"rating":725,"themes":["middlegame","fork","hangingPiece","check","queenFork"]},{"fen":"Q7/1r3R1p/1p4p1/k6n/2P5/6PP/1P1P1PK1/2q5 b - - 2 37","pre":"b7a7","moves":["a8d5","a5a6","d5b5"],"rating":1025,"themes":["middlegame","mateIn2"]},{"fen":"rnb2rk1/pp1qpp1p/2p5/3p2pN/1Q1P4/P3n3/1PP1P1PP/RN2KB1R w KQ - 0 12","pre":"c2c3","moves":["e3c2","e1d1","c2b4"],"rating":1275,"themes":["opening","fork","check","knightFork"]},{"fen":"rn3rk1/pp2pp1p/2p1b3/3p2pq/1P1P4/2P5/1P1NPKPP/R4B1R w - - 2 18","pre":"f2g3","moves":["h5h4","g3f3","h4f4"],"rating":1300,"themes":["middlegame","mateIn2","sacrifice"]},{"fen":"rnbQ4/1p1p1kp1/p2b1p2/2p5/3BP2N/2N5/PP3PPP/R3KB1R b KQ e3 0 18","pre":"c5d4","moves":["f1c4"],"rating":650,"themes":["middlegame","mateIn1"]},{"fen":"4k3/3p2p1/rr4p1/1Qp5/1nP3P1/4P2P/1P3P2/4K1R1 w - - 2 30","pre":"b5c5","moves":["b4d3","e1e2","d3c5"],"rating":1175,"themes":["middlegame","fork","check","knightFork"]},{"fen":"8/2Qp4/6p1/3P2P1/2k3P1/5K2/1P3P2/8 b - - 4 51","pre":"c4d3","moves":["c7c3"],"rating":750,"themes":["endgame","mateIn1","sacrifice"]},{"fen":"rnbqkbnr/1p1p2pp/5p2/1Np1p2P/p2P4/2P5/PP2PPP1/R1BQKBNR b KQkq - 0 6","pre":"g8e7","moves":["b5d6"],"rating":675,"themes":["opening","mateIn1"]},{"fen":"r1bqk2r/1ppp1pp1/4p3/p1b3P1/3nP1Qp/8/PP1P1PBP/RNBKR3 b kq - 3 11","pre":"d8g5","moves":["g4g5"],"rating":675,"themes":["opening","fork","hangingPiece","queenFork"]},{"fen":"1rbq1rk1/1p2bppp/p1n1p3/2Pn4/1P1N1P2/P2P4/1B1NB1PP/R2Q1RK1 b - - 0 15","pre":"b7b5","moves":["d4c6"],"rating":700,"themes":["opening","fork","hangingPiece","knightFork"]},{"fen":"4Q3/4pPbk/rp4p1/2p5/2P2P2/4B1K1/PPR4P/5q2 b - - 0 33","pre":"g7h6","moves":["e8g8"],"rating":850,"themes":["middlegame","mateIn1","sacrifice"]},{"fen":"rnb1kbnr/p1p1pppp/8/1p1q2N1/5P1P/6P1/PPPK4/RNBQ1B1R w kq - 1 9","pre":"d2e1","moves":["d5h1"],"rating":800,"themes":["opening","pin","hangingPiece"]},{"fen":"rnbqkbnr/p2p1ppp/1p2p3/1Bp5/8/2P1P2P/PP1P1PP1/RNBQK1NR b KQkq - 0 4","pre":"d8h4","moves":["d1f3","b8c6","b5c6"],"rating":1450,"themes":["opening","winMaterial"]},{"fen":"5r2/2b3kp/1p2ppp1/8/3PR2P/2P4q/1P3P2/4R1K1 w - - 0 33","pre":"e4e3","moves":["c7h2","g1h1","h2g3","h1g1","h3h2","g1f1","h2f2"],"rating":2075,"themes":["middlegame","mateIn4","sacrifice","long"]},{"fen":"1r6/1Pp2kp1/P4p1p/3np3/8/B4P1N/2K3PP/8 b - - 0 28","pre":"d5c3","moves":["a6a7","b8b7","a7a8q"],"rating":1325,"themes":["endgame","winMaterial"]},{"fen":"7Q/p3kp2/4N3/2p5/p1R4P/5r2/1P1K2rP/7b w - - 5 35","pre":"d2c1","moves":["f3f1"],"rating":550,"themes":["middlegame","mateIn1"]},{"fen":"rnb1kb1r/pp1ppppp/5n2/1Np5/4P1q1/3P3P/PPP1NPP1/R2QKB1R b KQkq - 0 7","pre":"g4e6","moves":["b5c7","e8d8","c7e6"],"rating":1300,"themes":["opening","fork","check","knightFork"]},{"fen":"4k1r1/pp2ppb1/7p/4p3/PP1p3P/7P/5P1K/2R2R2 b - - 1 38","pre":"e8f8","moves":["c1c8"],"rating":450,"themes":["endgame","mateIn1","backRankMate"]},{"fen":"3k4/q4p2/2R1pn2/1B5p/P3p1pP/B3P3/3PKPP1/2R5 b - - 2 30","pre":"f6d5","moves":["c6c8"],"rating":850,"themes":["middlegame","mateIn1","sacrifice"]},{"fen":"rnbqkbr1/p1pppp1p/6pn/1p6/8/2BPP3/PPPN1PPP/R2QKBNR b KQq - 3 5","pre":"h6g4","moves":["d1g4"],"rating":775,"themes":["opening","pin","hangingPiece"]},{"fen":"6k1/2p5/p7/4P1Kp/1P6/1P3q2/8/8 w - h6 0 49","pre":"e5e6","moves":["g8g7","e6e7","f3g4"],"rating":1150,"themes":["endgame","mateIn2"]},{"fen":"2b4k/1p1n2pp/2p5/5p2/1P5N/1P4PK/7P/3q4 w - - 0 32","pre":"h4g2","moves":["d1g4"],"rating":800,"themes":["endgame","mateIn1","sacrifice"]},{"fen":"1rb1k1n1/2pq2N1/p1n3p1/2Pp1p2/5P2/P4N1P/1BPPQPB1/1R2R1K1 b - - 2 23","pre":"e8f8","moves":["e2e8","d7e8","e1e8","f8f7","f3g5"],"rating":1825,"themes":["opening","mateIn3","sacrifice","long"]},{"fen":"7r/5kp1/4Rp1p/4Pp2/2p2P2/6P1/1PP1K2P/8 w - - 1 36","pre":"e2f1","moves":["f7e6"],"rating":500,"themes":["endgame","hangingPiece"]},{"fen":"rnb1kbnr/pp3pp1/4p3/1Npp2Bp/7P/P2P1R2/1PP1PPP1/R2QKB2 b Qkq - 0 9","pre":"b8d7","moves":["b5c7"],"rating":650,"themes":["opening","mateIn1"]},{"fen":"r1bqkb1r/2p1ppp1/3p1n1p/p2P4/p2BP3/2PQ1N2/PP3PPP/R4RK1 b kq - 0 14","pre":"e8d7","moves":["d3b5","c7c6","b5c6"],"rating":1100,"themes":["middlegame","mateIn2"]},{"fen":"2kr4/ppp2pp1/5r2/7p/P4q2/1NN4P/1PP1PP1P/4KB1R w K - 8 20","pre":"f2f3","moves":["f4h4"],"rating":650,"themes":["middlegame","mateIn1"]},{"fen":"3rkb1r/1p3ppp/p1p2n2/2qp4/4PP2/2NQ4/PPP2NPP/3RK1R1 w k - 2 16","pre":"d3e3","moves":["c5e3"],"rating":775,"themes":["middlegame","fork","pin","hangingPiece","check","queenFork"]},{"fen":"3rk2r/1p3ppp/p1p2n2/2b5/4pP2/2P1q3/PP2NNPP/3RKR2 w k - 0 20","pre":"d1c1","moves":["e3d2"],"rating":925,"themes":["middlegame","mateIn1","sacrifice"]},{"fen":"r1b2b1k/pppp2p1/n7/8/2N4p/2P1B3/PPK1PP1P/4q3 w - - 2 21","pre":"c2b3","moves":["e1d1"],"rating":575,"themes":["middlegame","mateIn1"]},{"fen":"4k2r/pp1b1ppp/2p4n/1P2Pp2/3N1P2/3B4/P1PP1RPq/R3K3 w Qk - 0 20","pre":"f2e2","moves":["h2g1"],"rating":575,"themes":["middlegame","mateIn1"]},{"fen":"8/5p2/2k1p3/K7/8/4r3/P7/8 w - - 0 44","pre":"a2a4","moves":["e3e4","a5a6","e4a4"],"rating":1100,"themes":["endgame","mateIn2"]},{"fen":"r2qkb1r/1pp1p1pp/pn3p1n/3p1b2/3P4/1PN1PNP1/P1P2PBP/R1BQKR2 w Qkq - 1 12","pre":"d1d3","moves":["f5d3"],"rating":700,"themes":["opening","fork","hangingPiece"]},{"fen":"8/1p2r2p/p1pk2p1/P2p1pK1/3P4/6r1/8/8 w - - 2 57","pre":"g5f6","moves":["g6g5","f6f5","e7f7"],"rating":1175,"themes":["endgame","mateIn2"]}];
+  // ===========================================================================
+  // Learn mode (Học cờ): shared board, lessons
+  // ===========================================================================
+  var LEARN_KEY = 'nuoc-di-tot-nhat.learn.v1';
+  var PUZZLE_START_RATING = 800;
+  var PUZZLES = [];                 // built in initLearn(): classic + generated, each with an id
+
+  var learn = {
+    view: 'home',                   // 'home' | 'courses' | 'lesson' | 'puzzles' | 'puzzle' | 'rush'
+    course: null, lesson: null, step: 0, ss: null,
+    board: null, puzzle: null, rush: null, rushTimer: null,
+    timers: [], pzTheme: 'all', lastId: null
+  };
+  var progress = defaultProgress();
+
+  function defaultProgress() {
+    return {
+      done: {}, pos: {}, last: null,
+      pz: { rating: PUZZLE_START_RATING, solved: 0, failed: 0, streak: 0, best: 0, seen: {}, history: [] },
+      rush: { '3': 0, '5': 0, surv: 0 }
+    };
+  }
+  function loadProgress() {
+    var d = defaultProgress();
+    try {
+      var raw = JSON.parse(localStorage.getItem(LEARN_KEY) || 'null');
+      if (!raw || typeof raw !== 'object') return d;
+      if (raw.done && typeof raw.done === 'object') d.done = raw.done;
+      if (raw.pos && typeof raw.pos === 'object') d.pos = raw.pos;
+      if (raw.last && typeof raw.last === 'object') d.last = raw.last;
+      var p = raw.pz;
+      if (p && typeof p === 'object') {
+        if (typeof p.rating === 'number' && p.rating >= 100 && p.rating <= 3500) d.pz.rating = Math.round(p.rating);
+        ['solved', 'failed', 'streak', 'best'].forEach(function (k) { if (typeof p[k] === 'number' && p[k] >= 0) d.pz[k] = Math.floor(p[k]); });
+        if (p.seen && typeof p.seen === 'object') d.pz.seen = p.seen;
+        if (Array.isArray(p.history)) d.pz.history = p.history.slice(-30);
+      }
+      if (raw.rush && typeof raw.rush === 'object') ['3', '5', 'surv'].forEach(function (k) { if (typeof raw.rush[k] === 'number') d.rush[k] = Math.floor(raw.rush[k]); });
+      if (typeof raw.theme === 'string') learn.pzTheme = raw.theme;
+    } catch (e) { /* ignore */ }
+    return d;
+  }
+  function saveProgress() {
+    try { localStorage.setItem(LEARN_KEY, JSON.stringify({ done: progress.done, pos: progress.pos, last: progress.last, pz: progress.pz, rush: progress.rush, theme: learn.pzTheme })); } catch (e) { /* ignore */ }
+  }
+
+  // ---------- timers ----------
+  function learnTimer(fn, ms) {
+    var id = setTimeout(function () { learn.timers = learn.timers.filter(function (x) { return x !== id; }); fn(); }, ms);
+    learn.timers.push(id);
+    return id;
+  }
+  function clearLearnTimers() {
+    learn.timers.forEach(function (id) { clearTimeout(id); });
+    learn.timers = [];
+  }
+
+  // ---------- board model ----------
+  function newBoard(fen, opts) {
+    opts = opts || {};
+    var s = parseFenToState(fen);
+    return {
+      fen: fen, pos: s.pos, me: opts.me || s.me, turn: s.me, lastMove: opts.lastMove || null, sel: -1,
+      marks: opts.marks || {}, arrows: opts.arrows || [], locked: !!opts.locked, drill: !!opts.drill, preview: null
+    };
+  }
+  function marksFrom(list, cls) {
+    var m = {};
+    (list || []).forEach(function (sq) { m[sq] = cls; });
+    return m;
+  }
+  function arrowsFrom(list, cls) {
+    return (list || []).map(function (u) { return { uci: u, cls: cls || 'hint' }; });
+  }
+
+  // Drill moves (capture exercises): piece movement only, no kings or check rules required
+  function simpleTargets(pos, from) {
+    var p = pos[from];
+    if (!p) return [];
+    var t = typeOf(p), c = colorOf(p), out = [], r = from >> 3, f = from & 7;
+    function add(rr, ff, mustEmpty, mustCapture) {
+      if (rr < 0 || rr > 7 || ff < 0 || ff > 7) return false;
+      var s = rr * 8 + ff, q = pos[s];
+      if (q && colorOf(q) === c) return false;
+      if (mustEmpty && q) return false;
+      if (mustCapture && !q) return false;
+      out.push(s);
+      return !q;
+    }
+    function slide(dirs) { for (var k = 0; k < dirs.length; k++) { var rr = r + dirs[k][0], ff = f + dirs[k][1]; while (add(rr, ff)) { rr += dirs[k][0]; ff += dirs[k][1]; } } }
+    var DIAG = [[-1, -1], [-1, 1], [1, -1], [1, 1]], ORTH = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    if (t === 'p') {
+      var dr = c === 'w' ? -1 : 1, start = c === 'w' ? 6 : 1;
+      if (add(r + dr, f, true) && r === start) add(r + 2 * dr, f, true);
+      add(r + dr, f - 1, false, true); add(r + dr, f + 1, false, true);
+    } else if (t === 'n') { [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]].forEach(function (d) { add(r + d[0], f + d[1]); }); }
+    else if (t === 'k') { DIAG.concat(ORTH).forEach(function (d) { add(r + d[0], f + d[1]); }); }
+    else if (t === 'b') slide(DIAG);
+    else if (t === 'r') slide(ORTH);
+    else if (t === 'q') slide(DIAG.concat(ORTH));
+    return out;
+  }
+
+  function learnTargets(from) {
+    var b = learn.board;
+    if (!b) return [];
+    if (b.drill) return simpleTargets(b.pos, from);
+    var out = [];
+    try { ui.loadFen(b.fen); } catch (e) { return out; }
+    var legal = ui.legalMoves(), name = sqName(from);
+    for (var i = 0; i < legal.length; i++) {
+      var u = ui.moveToUci(legal[i]);
+      if (u.slice(0, 2) === name) { var to = sqIndex(u.slice(2, 4)); if (out.indexOf(to) < 0) out.push(to); }
+    }
+    return out;
+  }
+
+  // Applies a legal move to the learn board (real chess). Returns details or null.
+  function boardApply(uci) {
+    var b = learn.board;
+    if (!b || b.drill) return null;
+    try { ui.loadFen(b.fen); } catch (e) { return null; }
+    var legal = ui.legalMoves(), m = ui.parseUci(uci, legal);
+    if (!m) return null;
+    var san = ui.moveToSan(m, legal), toIdx = sqIndex(uci.slice(2, 4)), cap = !!b.pos[toIdx] || ui.isCapture(m);
+    ui.makeMove(m);
+    b.fen = ui.getFen();
+    var s = parseFenToState(b.fen);
+    b.pos = s.pos; b.turn = s.me; b.sel = -1; b.preview = null;
+    b.lastMove = { from: sqIndex(uci.slice(0, 2)), to: toIdx };
+    var st = ui.gameStatus();
+    return { san: san, cap: cap, check: !!st.check, mate: !!(st.over && st.reason === 'checkmate'), over: !!st.over };
+  }
+  function moveIsMate(fen, uci) {
+    try { ui.loadFen(fen); } catch (e) { return false; }
+    var m = ui.parseUci(uci);
+    if (!m) return false;
+    ui.makeMove(m);
+    var st = ui.gameStatus();
+    return !!(st.over && st.reason === 'checkmate');
+  }
+  function sanOf(fen, uci) {
+    try { ui.loadFen(fen); var legal = ui.legalMoves(), m = ui.parseUci(uci, legal); return m ? ui.moveToSan(m, legal) : uci; } catch (e) { return uci; }
+  }
+  function moveSound(r) { sound(r.mate || r.check ? 'check' : (r.cap ? 'capture' : 'move')); }
+
+  // Briefly shows a (wrong) move on the board, then reverts
+  function flashWrong(uci, then) {
+    var b = learn.board;
+    if (!b) return;
+    var from = sqIndex(uci.slice(0, 2)), to = sqIndex(uci.slice(2, 4));
+    var pos = b.pos.slice();
+    pos[to] = pos[from]; pos[from] = '';
+    if (uci.length === 5) pos[to] = b.me === 'w' ? uci.charAt(4).toUpperCase() : uci.charAt(4);
+    var marks = {}; marks[sqName(to)] = 'bad';
+    b.preview = { pos: pos, lastMove: { from: from, to: to }, marks: marks };
+    b.sel = -1;
+    render();
+    learnTimer(function () { if (learn.board === b) { b.preview = null; render(); } if (then) then(); }, 650);
+  }
+  function flashMark(sq, cls) {
+    var b = learn.board;
+    if (!b) return;
+    var marks = {}; marks[sq] = cls;
+    b.preview = { pos: b.pos, lastMove: b.lastMove, marks: Object.assign({}, b.marks, marks) };
+    render();
+    learnTimer(function () { if (learn.board === b) { b.preview = null; render(); } }, 550);
+  }
+
+  function learnCanMove() {
+    var b = learn.board;
+    return !!(b && !b.locked && !b.preview && (b.drill || b.turn === b.me) && !promoPending);
+  }
+
+  function learnMoveFromTo(from, to) {
+    var b = learn.board;
+    if (!b || !learnCanMove() || from === to) return false;
+    var pc = b.pos[from];
+    if (!pc || colorOf(pc) !== b.me) return false;
+    if (learnTargets(from).indexOf(to) < 0) { sound('illegal'); return false; }
+    var uci = sqName(from) + sqName(to);
+    if (!b.drill && typeOf(pc) === 'p' && ((to >> 3) === 0 || (to >> 3) === 7)) {
+      promoPending = { sq: to, color: b.me, learn: uci };
+      b.sel = -1;
+      showPromotion(to, b.me);
+      render();
+      return true;
+    }
+    return learnMove(uci);
+  }
+  function learnMove(uci) {
+    if (learn.view === 'lesson') return lessonUserMove(uci);
+    if (learn.view === 'puzzle' || learn.view === 'rush') return puzzleUserMove(uci);
+    return false;
+  }
+
+  // ---------- lessons ----------
+  function findCourse(id) { for (var i = 0; i < LEARN_COURSES.length; i++) if (LEARN_COURSES[i].id === id) return LEARN_COURSES[i]; return null; }
+  function findLesson(course, id) { for (var i = 0; course && i < course.lessons.length; i++) if (course.lessons[i].id === id) return course.lessons[i]; return null; }
+  function curCourse() { return findCourse(learn.course); }
+  function curLesson() { return findLesson(curCourse(), learn.lesson); }
+  function curStep() { var l = curLesson(); return l ? l.steps[learn.step] : null; }
+  function courseDone(c) { var n = 0; c.lessons.forEach(function (l) { if (progress.done[l.id]) n++; }); return n; }
+  function totalLessons() { var n = 0; LEARN_COURSES.forEach(function (c) { n += c.lessons.length; }); return n; }
+  function totalDone() { var n = 0; LEARN_COURSES.forEach(function (c) { n += courseDone(c); }); return n; }
+  function nextLesson() {
+    for (var i = 0; i < LEARN_COURSES.length; i++) for (var j = 0; j < LEARN_COURSES[i].lessons.length; j++) {
+      if (!progress.done[LEARN_COURSES[i].lessons[j].id]) return { course: LEARN_COURSES[i], lesson: LEARN_COURSES[i].lessons[j] };
+    }
+    return null;
+  }
+  function lessonAfter(course, lesson) {
+    var ci = LEARN_COURSES.indexOf(course), li = course.lessons.indexOf(lesson);
+    if (li + 1 < course.lessons.length) return { course: course, lesson: course.lessons[li + 1] };
+    if (ci + 1 < LEARN_COURSES.length) return { course: LEARN_COURSES[ci + 1], lesson: LEARN_COURSES[ci + 1].lessons[0] };
+    return null;
+  }
+
+  function openLesson(courseId, lessonId, stepIdx) {
+    var c = findCourse(courseId), l = findLesson(c, lessonId);
+    if (!c || !l) return;
+    learn.course = c.id; learn.lesson = l.id; learn.view = 'lesson';
+    learn.puzzle = null;
+    var idx = typeof stepIdx === 'number' ? stepIdx : (progress.pos[l.id] || 0);
+    if (idx >= l.steps.length) idx = 0;
+    progress.last = { course: c.id, lesson: l.id };
+    unlockAudio();
+    startStep(idx);
+  }
+
+  function startStep(idx) {
+    var l = curLesson();
+    if (!l) return;
+    idx = clamp(idx, 0, l.steps.length - 1);
+    var st = l.steps[idx];
+    learn.step = idx;
+    progress.pos[l.id] = idx;
+    saveProgress();
+    clearLearnTimers();
+    closePromotion();
+    learn.ss = { status: st.t === 'text' ? 'done' : 'active', tries: 0, hint: 0, picks: [], ply: 0, msg: '', moves: 0, revealed: false };
+    var s = parseFenToState(st.fen);
+    var me = st.me || ((st.t === 'play' || st.t === 'capture') ? s.me : 'w');
+    learn.board = newBoard(st.fen, {
+      me: me, marks: marksFrom(st.hl, 'hl'), arrows: arrowsFrom(st.arrows, 'hint'),
+      locked: st.t !== 'play' && st.t !== 'capture', drill: st.t === 'capture'
+    });
+    sugg.selected = null; sugg.hover = null;
+    renderAll();
+  }
+
+  function stepIsDone() { return !!(learn.ss && learn.ss.status === 'done'); }
+
+  function lessonNext() {
+    var l = curLesson();
+    if (!l) return;
+    if (learn.step + 1 < l.steps.length) { startStep(learn.step + 1); return; }
+    // lesson finished
+    progress.done[l.id] = Date.now();
+    progress.pos[l.id] = 0;
+    saveProgress();
+    sound('end');
+    var nx = lessonAfter(curCourse(), l);
+    learn.view = 'courses';
+    learn.course = nx ? nx.course.id : learn.course;
+    learn.finished = { title: l.title, next: nx ? { course: nx.course.id, lesson: nx.lesson.id, title: nx.lesson.title } : null };
+    learn.board = null;
+    clearLearnTimers();
+    renderAll();
+  }
+  function lessonPrev() { if (learn.step > 0) startStep(learn.step - 1); }
+  function lessonRetry() { startStep(learn.step); }
+  function lessonExit() {
+    clearLearnTimers(); closePromotion();
+    learn.view = 'courses'; learn.board = null; learn.finished = null;
+    renderAll();
+  }
+
+  function lessonUserMove(uci) {
+    var st = curStep(), ss = learn.ss, b = learn.board;
+    if (!st || !ss || !b || ss.status === 'done' || ss.status === 'failed') return false;
+    if (st.t === 'capture') return drillMove(uci);
+    if (st.t !== 'play') return false;
+    var expected = st.line[ss.ply], last = ss.ply === st.line.length - 1;
+    var ok = uci === expected;
+    if (!ok && ss.ply === 0 && st.accept && st.accept.indexOf(uci) >= 0) ok = true;
+    if (!ok && st.mate && last && moveIsMate(b.fen, uci)) ok = true;
+    if (!ok) {
+      ss.tries++; ss.status = 'wrong'; ss.msg = '';
+      sound('illegal');
+      flashWrong(uci, function () { if (learn.ss === ss && ss.status === 'wrong') { ss.status = 'active'; renderLearnPanel(); } });
+      renderLearnPanel();
+      return true;
+    }
+    var r = boardApply(uci);
+    if (!r) return false;
+    moveSound(r);
+    b.marks = {}; b.marks[uci.slice(2, 4)] = 'ok'; b.arrows = [];
+    ss.ply++;
+    if (ss.ply >= st.line.length) {
+      ss.status = 'done'; b.locked = true;
+      renderAll();
+      return true;
+    }
+    b.locked = true; ss.status = 'reply';
+    renderAll();
+    learnTimer(function () {
+      if (learn.ss !== ss) return;
+      var rr = boardApply(st.line[ss.ply]);
+      ss.ply++;
+      b.locked = false; b.marks = {}; ss.status = 'active';
+      if (rr) moveSound(rr);
+      renderAll();
+    }, 600);
+    return true;
+  }
+
+  function drillMove(uci) {
+    var st = curStep(), ss = learn.ss, b = learn.board;
+    var from = sqIndex(uci.slice(0, 2)), to = sqIndex(uci.slice(2, 4));
+    var target = b.pos[to], pc = b.pos[from];
+    b.pos[to] = pc; b.pos[from] = '';
+    if (typeOf(pc) === 'p' && ((to >> 3) === 0 || (to >> 3) === 7)) b.pos[to] = b.me === 'w' ? 'Q' : 'q';
+    b.lastMove = { from: from, to: to }; b.sel = -1; b.marks = {}; b.arrows = [];
+    ss.moves++;
+    sound(target ? 'capture' : 'move');
+    var left = 0;
+    for (var i = 0; i < 64; i++) if (b.pos[i] && colorOf(b.pos[i]) !== b.me && typeOf(b.pos[i]) !== 'k') left++;
+    if (!left) { ss.status = 'done'; b.locked = true; }
+    else if (st.max && ss.moves >= st.max) { ss.status = 'failed'; b.locked = true; }
+    renderAll();
+    return true;
+  }
+
+  function lessonFindClick(i) {
+    var st = curStep(), ss = learn.ss, b = learn.board;
+    if (!st || st.t !== 'find' || ss.status === 'done' || b.preview) return;
+    var name = sqName(i);
+    if (st.targets.indexOf(name) >= 0) {
+      if (ss.picks.indexOf(name) < 0) ss.picks.push(name);
+      b.marks[name] = 'ok';
+      sound('move');
+      if (ss.picks.length >= st.targets.length) { ss.status = 'done'; b.locked = true; }
+      else ss.status = 'active';
+    } else {
+      ss.tries++; ss.status = 'wrong';
+      sound('illegal');
+      flashMark(name, 'bad');
+    }
+    renderAll();
+  }
+
+  function lessonQuiz(idx) {
+    var st = curStep(), ss = learn.ss;
+    if (!st || st.t !== 'quiz' || ss.status === 'done') return;
+    var ch = st.choices[idx];
+    if (!ch) return;
+    ss.pick = idx; ss.msg = ch.why || '';
+    if (ch.ok) { ss.status = 'done'; sound('move'); } else { ss.status = 'wrong'; ss.tries++; sound('illegal'); }
+    renderAll();
+  }
+
+  function lessonHint() {
+    var st = curStep(), ss = learn.ss, b = learn.board;
+    if (!st || !ss || ss.status === 'done') return;
+    ss.hint++;
+    if (st.t === 'play') {
+      var u = st.line[ss.ply];
+      if (u) {
+        b.marks = {}; b.marks[u.slice(0, 2)] = 'hl';
+        b.arrows = ss.hint >= 2 ? [{ uci: u, cls: 'hint' }] : [];
+      }
+    } else if (st.t === 'capture' && st.sol) {
+      var k = ss.moves, mv = st.sol[k];
+      if (mv && b.pos[sqIndex(mv.slice(0, 2))] && colorOf(b.pos[sqIndex(mv.slice(0, 2))]) === b.me && b.pos[sqIndex(mv.slice(2, 4))]) {
+        b.arrows = [{ uci: mv, cls: 'hint' }];
+      } else ss.msg = 'Bạn đã đi lệch khỏi lời giải mẫu. Bấm “Thử lại” để làm lại từ đầu.';
+    } else if (st.t === 'find') {
+      for (var i = 0; i < st.targets.length; i++) if (ss.picks.indexOf(st.targets[i]) < 0) { b.marks[st.targets[i]] = 'hl'; break; }
+    }
+    renderAll();
+  }
+
+  function lessonContinue() {
+    if (learn.view !== 'lesson') return false;
+    var st = curStep(), ss = learn.ss;
+    if (!st || !ss) return false;
+    if (st.t === 'text' || ss.status === 'done') { lessonNext(); return true; }
+    if (ss.status === 'failed') { lessonRetry(); return true; }
+    return false;
+  }
+  // ---------- puzzles ----------
+  function themeLabel(t) { return THEME_NAMES[t] || t; }
+  function puzzleThemesText(p) {
+    return p.themes.filter(function (t) { return THEME_NAMES[t]; }).map(themeLabel).join(' · ');
+  }
+  function puzzlePool(theme) {
+    if (!theme || theme === 'all') return PUZZLES;
+    return PUZZLES.filter(function (p) { return p.themes.indexOf(theme) >= 0; });
+  }
+  function themeCount(theme) { return puzzlePool(theme).length; }
+
+  function pickPuzzle() {
+    var ps = progress.pz, R = ps.rating;
+    var pool = puzzlePool(learn.pzTheme);
+    if (!pool.length) pool = PUZZLES;
+    if (!pool.length) return null;
+    var cands = pool.filter(function (p) { return !ps.seen[p.id]; });
+    if (!cands.length) cands = pool.filter(function (p) { return ps.seen[p.id] < 0; });
+    if (!cands.length) cands = pool;
+    if (cands.length > 1 && learn.lastId) cands = cands.filter(function (p) { return p.id !== learn.lastId; });
+    var win = 150, best = [];
+    while (win <= 3000) {
+      best = cands.filter(function (p) { return Math.abs(p.rating - R) <= win; });
+      if (best.length >= 3 || win >= 3000) break;
+      win += 150;
+    }
+    if (!best.length) best = cands;
+    return best[Math.floor(Math.random() * best.length)];
+  }
+
+  function startPuzzle(p, opts) {
+    opts = opts || {};
+    if (!p) { toast('Không còn câu đố nào trong bộ lọc này.'); return; }
+    clearLearnTimers(); closePromotion();
+    var s0 = parseFenToState(p.fen), me = p.pre ? opp(s0.me) : s0.me;
+    learn.puzzle = {
+      p: p, ply: 0, status: p.pre ? 'intro' : 'solve', fails: 0, hint: 0, rated: !opts.unrated, rush: !!opts.rush,
+      startFen: p.pre ? null : p.fen, played: [], delta: null, revealed: false, counted: false,
+      preSan: p.pre ? sanOf(p.fen, p.pre) : ''
+    };
+    learn.lastId = p.id;
+    learn.board = newBoard(p.fen, { me: me, locked: true });
+    learn.view = opts.rush ? 'rush' : 'puzzle';
+    sugg.selected = null; sugg.hover = null;
+    unlockAudio();
+    renderAll();
+    var pz = learn.puzzle;
+    if (p.pre) {
+      learnTimer(function () {
+        if (learn.puzzle !== pz) return;
+        var r = boardApply(p.pre);
+        if (r) moveSound(r);
+        pz.startFen = learn.board.fen; pz.status = 'solve'; learn.board.locked = false;
+        renderAll();
+      }, 700);
+    } else learn.board.locked = false;
+  }
+
+  function puzzleRecord(win) {
+    // rating & statistics (once per puzzle attempt)
+    var pz = learn.puzzle, ps = progress.pz;
+    if (!pz || pz.counted || !pz.rated) return;
+    pz.counted = true;
+    var P = pz.p.rating, R = ps.rating;
+    var exp = 1 / (1 + Math.pow(10, (P - R) / 400));
+    var K = (ps.solved + ps.failed) < 20 ? 40 : 20;
+    var d = Math.round(K * ((win ? 1 : 0) - exp));
+    if (win && d < 1) d = 1;
+    if (!win && d > -1) d = -1;
+    ps.rating = clamp(R + d, 100, 3500);
+    pz.delta = d;
+    if (win) { ps.solved++; ps.streak++; if (ps.streak > ps.best) ps.best = ps.streak; }
+    else { ps.failed++; ps.streak = 0; }
+    ps.seen[pz.p.id] = win ? 1 : -1;
+    ps.history.push(win ? 1 : 0);
+    if (ps.history.length > 30) ps.history = ps.history.slice(-30);
+    saveProgress();
+  }
+
+  function puzzleUserMove(uci) {
+    var pz = learn.puzzle, b = learn.board;
+    if (!pz || !b || pz.status !== 'solve') return false;
+    var expected = pz.p.moves[pz.ply];
+    var ok = uci === expected || (moveIsMate(b.fen, uci) && moveIsMate(b.fen, expected));
+    if (!ok) {
+      pz.fails++;
+      sound('illegal');
+      if (pz.rush) { flashWrong(uci); rushStrike(); return true; }
+      if (pz.hint < 2) puzzleRecord(false);
+      pz.status = 'wrong';
+      flashWrong(uci, function () { if (learn.puzzle === pz && pz.status === 'wrong') { pz.status = 'solve'; renderAll(); } });
+      renderLearnPanel();
+      return true;
+    }
+    var r = boardApply(uci);
+    if (!r) return false;
+    moveSound(r);
+    pz.played.push(uci);
+    b.marks = {}; b.marks[uci.slice(2, 4)] = 'ok'; b.arrows = [];
+    pz.ply++;
+    if (pz.ply >= pz.p.moves.length) { puzzleComplete(); return true; }
+    b.locked = true; pz.status = 'reply';
+    renderAll();
+    learnTimer(function () {
+      if (learn.puzzle !== pz) return;
+      var reply = pz.p.moves[pz.ply], rr = boardApply(reply);
+      if (rr) { moveSound(rr); pz.played.push(reply); }
+      pz.ply++;
+      b.locked = false; b.marks = {}; pz.status = 'solve';
+      renderAll();
+    }, 500);
+    return true;
+  }
+
+  function puzzleComplete() {
+    var pz = learn.puzzle, b = learn.board;
+    pz.status = 'done'; b.locked = true;
+    var clean = pz.fails === 0 && pz.hint < 2;
+    pz.solved = clean;
+    if (pz.rush) {
+      learn.rush.score++;
+      sound('check');
+      renderAll();
+      learnTimer(function () { if (learn.puzzle === pz && learn.rush && !learn.rush.over) rushNext(); }, 600);
+      return;
+    }
+    if (clean) { if (pz.hint === 1) { pz.rated = false; } puzzleRecord(true); }
+    sound('end');
+    renderAll();
+  }
+
+  function puzzleHint() {
+    var pz = learn.puzzle, b = learn.board;
+    if (!pz || pz.status !== 'solve') return;
+    var u = pz.p.moves[pz.ply];
+    if (!u) return;
+    pz.hint++;
+    if (pz.hint === 1) { b.marks = {}; b.marks[u.slice(0, 2)] = 'hl'; }
+    else { b.arrows = [{ uci: u, cls: 'hint' }]; if (!pz.rush) puzzleRecord(false); }
+    renderAll();
+  }
+
+  function puzzleShowSolution() {
+    var pz = learn.puzzle, b = learn.board;
+    if (!pz || (pz.status !== 'solve' && pz.status !== 'wrong')) return;
+    if (!pz.rush) puzzleRecord(false);
+    pz.revealed = true; pz.status = 'reveal'; b.locked = true; b.marks = {}; b.arrows = [];
+    renderAll();
+    (function step() {
+      if (learn.puzzle !== pz) return;
+      if (pz.ply >= pz.p.moves.length) { pz.status = 'done'; renderAll(); return; }
+      var u = pz.p.moves[pz.ply], r = boardApply(u);
+      if (r) { moveSound(r); pz.played.push(u); }
+      pz.ply++;
+      b.marks = {}; b.marks[u.slice(2, 4)] = 'ok';
+      renderAll();
+      learnTimer(step, 700);
+    })();
+  }
+
+  function puzzleSkip() {
+    var pz = learn.puzzle;
+    if (!pz) return;
+    if (pz.status === 'solve' || pz.status === 'wrong') puzzleRecord(false);
+    puzzleNext();
+  }
+  function puzzleNext() { startPuzzle(pickPuzzle(), {}); }
+  function puzzleRetry() { var pz = learn.puzzle; if (pz) startPuzzle(pz.p, { unrated: true }); }
+  function puzzleExit() {
+    clearLearnTimers(); closePromotion();
+    if (learn.puzzle && (learn.puzzle.status === 'solve' || learn.puzzle.status === 'wrong') && !learn.puzzle.rush) puzzleRecord(false);
+    learn.puzzle = null; learn.board = null; learn.view = 'puzzles';
+    renderAll();
+  }
+  function puzzleStartFen(pz) {
+    if (pz.startFen) return pz.startFen;
+    if (!pz.p.pre) return pz.p.fen;
+    try { ui.loadFen(pz.p.fen); var m = ui.parseUci(pz.p.pre); if (!m) return pz.p.fen; ui.makeMove(m); return ui.getFen(); } catch (e) { return pz.p.fen; }
+  }
+  function puzzleSolutionText() {
+    var pz = learn.puzzle;
+    if (!pz) return '';
+    var fen = puzzleStartFen(pz), out = [];
+    try { ui.loadFen(fen); } catch (e) { return ''; }
+    var parts = fen.split(' '), side = parts[1], num = parseInt(parts[5], 10) || 1;
+    for (var i = 0; i < pz.p.moves.length; i++) {
+      var legal = ui.legalMoves(), m = ui.parseUci(pz.p.moves[i], legal);
+      if (!m) break;
+      var san = ui.moveToSan(m, legal);
+      if (side === 'w') out.push(num + '. ' + san); else out.push(i === 0 ? num + '… ' + san : san);
+      ui.makeMove(m);
+      if (side === 'b') num++;
+      side = side === 'w' ? 'b' : 'w';
+    }
+    return out.join(' ');
+  }
+
+  // Send the current learn position to analysis mode
+  function analyzeLearnPosition() {
+    var b = learn.board;
+    if (!b || b.drill) return;
+    var s;
+    try { s = parseFenToState(b.fen); } catch (e) { return; }
+    s.lastMove = b.lastMove ? { from: b.lastMove.from, to: b.lastMove.to } : null;
+    state = s;
+    awaitingOpponent = false;
+    commit();
+    setMode('analysis');
+    analyze();
+    toast('Đã chuyển thế cờ sang chế độ Phân tích. Lượt đi: ' + COLOR_NAMES[state.me] + '.');
+  }
+
+  function resetPuzzleStats() {
+    progress.pz = defaultProgress().pz;
+    progress.rush = defaultProgress().rush;
+    saveProgress();
+    renderAll();
+  }
+
+  // ---------- puzzle rush ----------
+  function buildRushQueue() {
+    var sorted = PUZZLES.slice().sort(function (a, b) { return a.rating - b.rating; });
+    var out = [], bucket = [], cur = -1;
+    function flush() { for (var i = bucket.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bucket[i]; bucket[i] = bucket[j]; bucket[j] = t; } out = out.concat(bucket); bucket = []; }
+    for (var i = 0; i < sorted.length; i++) {
+      var bk = Math.floor(sorted[i].rating / 200);
+      if (bk !== cur) { flush(); cur = bk; }
+      bucket.push(sorted[i]);
+    }
+    flush();
+    return out;
+  }
+  function startRush(kind) {
+    clearLearnTimers(); closePromotion(); stopRushTimer();
+    kind = kind === '3' || kind === '5' ? kind : 'surv';
+    learn.rush = { kind: kind, timeMs: kind === 'surv' ? 0 : parseInt(kind, 10) * 60000, started: nowMs(), score: 0, strikes: 0, over: false, queue: buildRushQueue(), idx: 0, endedAt: 0 };
+    learn.view = 'rush';
+    unlockAudio();
+    rushNext();
+    learn.rushTimer = setInterval(rushTick, 200);
+  }
+  function stopRushTimer() { if (learn.rushTimer) { clearInterval(learn.rushTimer); learn.rushTimer = null; } }
+  function rushRemaining() {
+    var r = learn.rush;
+    if (!r || !r.timeMs) return 0;
+    return Math.max(0, r.timeMs - ((r.over ? r.endedAt : nowMs()) - r.started));
+  }
+  function rushTick() {
+    var r = learn.rush;
+    if (!r || r.over) { stopRushTimer(); return; }
+    if (r.timeMs && rushRemaining() <= 0) { rushEnd('time'); return; }
+    renderLearnPanel();
+  }
+  function rushNext() {
+    var r = learn.rush;
+    if (!r || r.over) return;
+    if (r.idx >= r.queue.length) { rushEnd('done'); return; }
+    startPuzzle(r.queue[r.idx++], { unrated: true, rush: true });
+  }
+  function rushStrike() {
+    var r = learn.rush, pz = learn.puzzle;
+    if (!r || r.over) return;
+    r.strikes++;
+    clearLearnTimers();
+    if (pz) { pz.status = 'wrong'; learn.board.locked = true; }
+    renderAll();
+    learnTimer(function () {
+      if (learn.rush !== r || r.over) return;
+      if (r.strikes >= 3) rushEnd('strikes'); else rushNext();
+    }, 800);
+  }
+  function rushEnd(reason) {
+    var r = learn.rush;
+    if (!r || r.over) return;
+    r.over = true; r.reason = reason; r.endedAt = nowMs();
+    stopRushTimer(); clearLearnTimers(); closePromotion();
+    if (learn.puzzle && learn.board && learn.puzzle.p.pre && !learn.puzzle.startFen) {
+      // the opponent's move had not been shown yet: show it so the final position matches the solution
+      if (boardApply(learn.puzzle.p.pre)) learn.puzzle.startFen = learn.board.fen;
+    }
+    if (learn.board) { learn.board.locked = true; learn.board.preview = null; }
+    if (learn.puzzle) learn.puzzle.status = 'done';
+    if (r.score > (progress.rush[r.kind] || 0)) { progress.rush[r.kind] = r.score; r.record = true; }
+    saveProgress();
+    sound('end');
+    renderAll();
+  }
+  function rushQuit() {
+    var r = learn.rush;
+    if (r && !r.over) { rushEnd('quit'); return; }
+    stopRushTimer(); clearLearnTimers();
+    learn.rush = null; learn.puzzle = null; learn.board = null; learn.view = 'puzzles';
+    renderAll();
+  }
+
+  // ---------- navigation ----------
+  function learnGo(view) {
+    clearLearnTimers(); closePromotion(); stopRushTimer();
+    if (learn.rush && !learn.rush.over) rushEnd('quit');
+    if (learn.puzzle && !learn.puzzle.rush && (learn.puzzle.status === 'solve' || learn.puzzle.status === 'wrong')) puzzleRecord(false);
+    learn.view = view; learn.board = null; learn.puzzle = null; learn.rush = null; learn.finished = null;
+    renderAll();
+  }
+  function learnContinue() {
+    if (learn.view === 'lesson') return lessonContinue();
+    if (learn.view === 'puzzle' && learn.puzzle && learn.puzzle.status === 'done') { puzzleNext(); return true; }
+    return false;
+  }
+  function leaveLearnMode() {
+    clearLearnTimers(); closePromotion(); stopRushTimer();
+    if (learn.rush && !learn.rush.over) rushEnd('quit');
+  }
+  // Called when the user comes back to the learn tab: finish whatever a cancelled timer was doing
+  function learnResume() {
+    var b = learn.board;
+    if (!b) return;
+    b.preview = null;
+    if (learn.view === 'lesson') {
+      var ss = learn.ss;
+      if (ss && ss.status === 'reply') startStep(learn.step);
+      else if (ss && ss.status === 'wrong') ss.status = 'active';
+      return;
+    }
+    var pz = learn.puzzle;
+    if (!pz || learn.view === 'rush') return;
+    if (pz.status === 'intro') startPuzzle(pz.p, { unrated: !pz.rated });
+    else if (pz.status === 'reply') {
+      var reply = pz.p.moves[pz.ply];
+      if (boardApply(reply)) pz.played.push(reply);
+      pz.ply++; b.locked = false; b.marks = {}; pz.status = 'solve';
+    } else if (pz.status === 'reveal') {
+      while (pz.ply < pz.p.moves.length) { var u = pz.p.moves[pz.ply]; if (boardApply(u)) pz.played.push(u); pz.ply++; }
+      pz.status = 'done';
+    } else if (pz.status === 'wrong') pz.status = 'solve';
+  }
+
+  function initLearn() {
+    progress = loadProgress();
+    var all = [], seen = {};
+    function add(p, prefix, i) {
+      var key = p.fen.split(' ').slice(0, 2).join(' ') + '|' + (p.pre || '');
+      if (seen[key]) return;
+      seen[key] = true;
+      all.push({ id: prefix + i, fen: p.fen, pre: p.pre || null, moves: p.moves, rating: p.rating, themes: p.themes });
+    }
+    for (var i = 0; i < CLASSIC_PUZZLES.length; i++) add(CLASSIC_PUZZLES[i], 'c', i + 1);
+    for (var j = 0; j < GEN_PUZZLES.length; j++) add(GEN_PUZZLES[j], 'g', j + 1);
+    PUZZLES = all;
+    if (learn.pzTheme !== 'all' && !themeCount(learn.pzTheme)) learn.pzTheme = 'all';
+  }
+  // ---------- learn mode: board view & player bars ----------
+  function learnView() {
+    var b = learn.board;
+    if (!b) {
+      var s0 = parseFenToState(START_FEN);
+      return { pos: s0.pos, lastMove: null, arrows: [], best: null, selected: -1, dots: [], premove: null, checkSq: -1, marks: {} };
+    }
+    var pv = b.preview, pos = pv ? pv.pos : b.pos, marks = {}, src = pv ? pv.marks : b.marks, k;
+    for (k in src) if (src.hasOwnProperty(k)) { var idx = sqIndex(k); if (idx >= 0) marks[idx] = src[k]; }
+    var view = {
+      pos: pos, lastMove: pv ? pv.lastMove : b.lastMove, arrows: pv ? [] : b.arrows.slice(), best: null,
+      selected: b.sel, dots: [], premove: null, checkSq: -1, marks: marks
+    };
+    if (!b.drill && !pv) {
+      try { ui.loadFen(b.fen); if (ui.inCheck()) view.checkSq = pos.indexOf(b.turn === 'w' ? 'K' : 'k'); } catch (e) { /* ignore */ }
+    }
+    if (b.sel >= 0 && learnCanMove()) view.dots = learnTargets(b.sel);
+    return view;
+  }
+
+  function learnPlayerHtml(me, which) {
+    var b = learn.board, op = opp(me);
+    var st = learn.view === 'lesson' ? learn.ss : null, pz = (learn.view === 'puzzle' || learn.view === 'rush') ? learn.puzzle : null;
+    if (which === 'top') {
+      var badge = '';
+      if ((st && st.status === 'reply') || (pz && pz.status === 'reply')) badge = '<span class="badge think">Đang đáp lại…</span>';
+      else if (pz && pz.status === 'intro') badge = '<span class="badge think">Đối phương vừa đi…</span>';
+      var who = learn.view === 'lesson' ? 'Bài học' : 'Đối phương';
+      return kingIcon(op) + '<span class="who">' + who + '</span><span class="sub">quân ' + COLOR_NAMES[op] + '</span>' + badge;
+    }
+    var bb = '';
+    if (b && !b.locked && (b.drill || b.turn === me)) bb = '<span class="badge">Đến lượt bạn</span>';
+    else if ((st && st.status === 'done' && curStep() && curStep().t !== 'text') || (pz && pz.status === 'done' && pz.solved)) bb = '<span class="badge">Chính xác!</span>';
+    else if ((st && (st.status === 'wrong' || st.status === 'failed')) || (pz && pz.status === 'wrong')) bb = '<span class="badge wait">Chưa đúng</span>';
+    return kingIcon(me) + '<span class="who">Bạn</span><span class="sub">quân ' + COLOR_NAMES[me] + '</span>' + bb;
+  }
+
+  // ---------- learn panel ----------
+  function pbar(done, total, cls) {
+    var pct = total ? Math.round(100 * done / total) : 0;
+    return '<div class="pbar ' + (cls || '') + '"><i style="width:' + pct + '%"></i></div>';
+  }
+  function crumb(items) {
+    var h = '<div class="crumb">';
+    items.forEach(function (it, i) {
+      if (i) h += '<span class="sep">›</span>';
+      h += it.act ? '<button type="button" class="crumb-btn" data-act="' + it.act + '"' + (it.view ? ' data-view="' + it.view + '"' : '') + '>' + esc(it.text) + '</button>' : '<span class="crumb-cur">' + esc(it.text) + '</span>';
+    });
+    return h + '</div>';
+  }
+  function iconPiece(t) { return '<svg class="tile-pc" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#pc-w' + t + '"></use></svg>'; }
+
+  function renderLearnHome() {
+    var done = totalDone(), total = totalLessons(), ps = progress.pz, nx = nextLesson();
+    var h = '<h2>Học cờ vua</h2>';
+    h += '<p class="learn-intro">Bài học từng bước như trên chess.com, câu đố chiến thuật có xếp hạng Elo và chế độ câu đố tốc độ. Tiến độ được lưu ngay trên máy của bạn.</p>';
+    h += '<div class="tiles">';
+    h += '<button type="button" class="tile" data-act="go" data-view="courses">' + iconPiece('P') + '<span class="tile-main"><b>Bài học</b><span>' + done + '/' + total + ' bài đã hoàn thành · ' + LEARN_COURSES.length + ' khóa học</span>' + pbar(done, total) + '</span></button>';
+    h += '<button type="button" class="tile" data-act="go" data-view="puzzles">' + iconPiece('N') + '<span class="tile-main"><b>Câu đố</b><span>Elo câu đố <b>' + ps.rating + '</b> · đã giải ' + ps.solved + ' · chuỗi ' + ps.streak + '</span><span class="tile-sub">' + PUZZLES.length + ' câu đố · ' + THEME_FILTER.filter(themeCount).length + ' chủ đề · câu đố tốc độ 3/5 phút</span></span></button>';
+    h += '</div>';
+    if (nx) {
+      var resume = progress.last && findCourse(progress.last.course) && findLesson(findCourse(progress.last.course), progress.last.lesson) && !progress.done[progress.last.lesson] ? progress.last : null;
+      var pick = resume ? { course: findCourse(resume.course), lesson: findLesson(findCourse(resume.course), resume.lesson) } : nx;
+      h += '<div class="next-lesson"><span class="nl-label">' + (resume ? 'Học tiếp' : 'Bài tiếp theo') + '</span><button type="button" class="btn primary" data-act="open-lesson" data-course="' + pick.course.id + '" data-lesson="' + pick.lesson.id + '">' + esc(pick.lesson.title) + ' →</button><span class="nl-sub">' + esc(pick.course.title) + '</span></div>';
+    } else h += '<div class="next-lesson"><span class="nl-label">Bạn đã hoàn thành tất cả bài học – tuyệt vời! Hãy luyện thêm câu đố.</span></div>';
+    return h;
+  }
+
+  function renderLearnCourses() {
+    var h = crumb([{ text: 'Học cờ', act: 'go', view: 'home' }, { text: 'Bài học' }]);
+    if (learn.finished) {
+      h += '<div class="done-banner"><div class="db-title">✓ Hoàn thành bài “' + esc(learn.finished.title) + '”</div>' +
+        (learn.finished.next ? '<button type="button" class="btn primary" data-act="open-lesson" data-course="' + learn.finished.next.course + '" data-lesson="' + learn.finished.next.lesson + '">Bài tiếp theo: ' + esc(learn.finished.next.title) + ' →</button>' : '<div class="db-text">Đó là bài học cuối cùng. Hãy thử sức với câu đố!</div>') + '</div>';
+    }
+    LEARN_COURSES.forEach(function (c, ci) {
+      var dn = courseDone(c), open = learn.course ? learn.course === c.id : ci === 0;
+      h += '<div class="course' + (open ? ' open' : '') + '">';
+      h += '<button type="button" class="course-head" data-act="toggle-course" data-course="' + c.id + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + iconPiece(c.icon) +
+        '<span class="course-main"><b>' + (ci + 1) + '. ' + esc(c.title) + '</b><span class="course-level">' + esc(c.level) + ' · ' + dn + '/' + c.lessons.length + ' bài</span>' + pbar(dn, c.lessons.length) + '</span><span class="chev">' + (open ? '▾' : '▸') + '</span></button>';
+      if (open) {
+        h += '<p class="course-desc">' + esc(c.desc) + '</p><div class="lessons">';
+        c.lessons.forEach(function (l, li) {
+          var isDone = !!progress.done[l.id], pos = progress.pos[l.id] || 0;
+          h += '<div class="lesson-row' + (isDone ? ' done' : '') + '"><span class="ls-num">' + (isDone ? '✓' : (li + 1)) + '</span>' +
+            '<span class="ls-main"><b>' + esc(l.title) + '</b><span>' + esc(l.desc) + ' · ' + l.steps.length + ' bước</span></span>' +
+            '<button type="button" class="btn sm' + (isDone ? '' : ' primary') + '" data-act="open-lesson" data-course="' + c.id + '" data-lesson="' + l.id + '">' + (isDone ? 'Ôn lại' : (pos > 0 ? 'Tiếp tục' : 'Học')) + '</button></div>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    return h;
+  }
+
+  function stepStatusHtml(st, ss, b) {
+    var cls = 'step-status', text = '';
+    if (st.t === 'text') return '';
+    if (ss.status === 'done') { cls += ' ok'; text = st.ok || (st.t === 'quiz' ? ss.msg : 'Chính xác!'); if (st.t === 'quiz') text = ss.msg; }
+    else if (ss.status === 'failed') { cls += ' bad'; text = st.fail || 'Chưa đạt. Hãy thử lại.'; }
+    else if (ss.status === 'wrong') { cls += ' bad'; text = st.t === 'quiz' ? ss.msg : (st.fail || 'Chưa đúng. Hãy thử lại.'); }
+    else if (ss.status === 'reply') { text = 'Đối phương đang đáp lại…'; }
+    else {
+      if (st.t === 'play') text = 'Lượt bạn (' + COLOR_NAMES[b.me] + '). Hãy đi nước đúng trên bàn cờ.' + (ss.ply ? ' Đã đúng ' + Math.ceil(ss.ply / 2) + ' nước.' : '');
+      else if (st.t === 'capture') {
+        var left = 0; for (var i = 0; i < 64; i++) if (b.pos[i] && colorOf(b.pos[i]) !== b.me && typeOf(b.pos[i]) !== 'k') left++;
+        text = 'Còn ' + left + ' quân phải ăn' + (st.max ? ' · còn ' + (st.max - ss.moves) + ' nước' : '') + '.';
+      } else if (st.t === 'find') text = 'Đã chọn ' + ss.picks.length + '/' + st.targets.length + ' ô. Bấm vào bàn cờ.';
+      else if (st.t === 'quiz') text = 'Chọn một đáp án.';
+    }
+    if (ss.msg && ss.status !== 'done' && ss.status !== 'wrong' && st.t !== 'quiz') text += ' ' + ss.msg;
+    return text ? '<div class="' + cls + '">' + esc(text) + '</div>' : '';
+  }
+
+  function renderLesson() {
+    var c = curCourse(), l = curLesson(), st = curStep(), ss = learn.ss, b = learn.board;
+    if (!c || !l || !st || !ss || !b) return renderLearnCourses();
+    var n = l.steps.length, i = learn.step;
+    var h = crumb([{ text: 'Bài học', act: 'lesson-exit' }, { text: c.title, act: 'lesson-exit' }, { text: l.title }]);
+    h += '<div class="step-head"><span class="step-count">Bước ' + (i + 1) + '/' + n + '</span><span class="step-kind">' + esc({ text: 'Lý thuyết', play: 'Thực hành', capture: 'Bài tập', find: 'Tìm ô', quiz: 'Câu hỏi' }[st.t] || '') + '</span></div>';
+    h += '<div class="step-dots">';
+    for (var k = 0; k < n; k++) h += '<i class="' + (k < i ? 'past' : (k === i ? 'cur' : '')) + '"></i>';
+    h += '</div>';
+    h += '<div class="step-body">' + (st.html || '');
+    if (st.t === 'quiz') {
+      h += '<p class="quiz-q">' + esc(st.q) + '</p><div class="quiz-choices">';
+      st.choices.forEach(function (ch, idx) {
+        var cls = 'quiz-choice';
+        if (ss.pick === idx) cls += ch.ok ? ' right' : ' wrong';
+        if (ss.status === 'done' && ch.ok) cls += ' right';
+        h += '<button type="button" class="' + cls + '" data-act="quiz" data-i="' + idx + '"' + (ss.status === 'done' ? ' disabled' : '') + '><span class="qc-letter">' + String.fromCharCode(65 + idx) + '</span>' + esc(ch.text) + '</button>';
+      });
+      h += '</div>';
+    }
+    if (ss.hint && st.hint && (st.t === 'play' || st.t === 'capture')) h += '<p class="hint-text"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zm2 13h-4v-1.2l-.8-.6a5 5 0 1 1 5.6 0l-.8.6V15z"/></svg>' + esc(st.hint) + '</p>';
+    h += '</div>';
+    h += stepStatusHtml(st, ss, b);
+    h += '<div class="step-actions">';
+    var last = i === n - 1;
+    if (st.t === 'text' || ss.status === 'done') {
+      h += '<button type="button" class="btn primary big" data-act="step-next">' + (last ? 'Hoàn thành bài học ✓' : 'Tiếp tục →') + '</button>';
+    } else if (ss.status === 'failed') {
+      h += '<button type="button" class="btn primary big" data-act="step-retry">↻ Thử lại</button>';
+    } else {
+      h += '<div class="btn-grid">';
+      if (st.t !== 'quiz') h += '<button type="button" class="btn" data-act="step-hint"' + (ss.status === 'reply' ? ' disabled' : '') + '><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zm2 13h-4v-1.2l-.8-.6a5 5 0 1 1 5.6 0l-.8.6V15z"/></svg>Gợi ý' + (ss.hint ? ' (' + ss.hint + ')' : '') + '</button>';
+      h += '<button type="button" class="btn" data-act="step-retry"' + (ss.status === 'reply' ? ' disabled' : '') + '>↻ Làm lại</button>';
+      if (st.t === 'quiz') h += '<button type="button" class="btn" data-act="step-next">Bỏ qua</button>';
+      h += '</div>';
+    }
+    h += '</div>';
+    h += '<div class="step-nav"><button type="button" class="link-btn" data-act="step-prev"' + (i === 0 ? ' disabled' : '') + '>← Bước trước</button>' +
+      (st.t !== 'text' && ss.status !== 'done' ? '<button type="button" class="link-btn" data-act="step-next">Bỏ qua bước này →</button>' : '') + '</div>';
+    return h;
+  }
+
+  function historyDots(hist) {
+    var h = '<span class="hist">';
+    hist.slice(-12).forEach(function (x) { h += '<i class="' + (x ? 'w' : 'l') + '"></i>'; });
+    return h + '</span>';
+  }
+
+  function renderPuzzlesHub() {
+    var ps = progress.pz;
+    var h = crumb([{ text: 'Học cờ', act: 'go', view: 'home' }, { text: 'Câu đố' }]);
+    h += '<div class="pz-stats"><div class="pz-rating"><span class="pzr-label">Elo câu đố</span><b>' + ps.rating + '</b></div>' +
+      '<div class="pz-grid"><span><b>' + ps.solved + '</b>đã giải</span><span><b>' + ps.failed + '</b>chưa giải được</span><span><b>' + ps.streak + '</b>chuỗi hiện tại</span><span><b>' + ps.best + '</b>chuỗi dài nhất</span></div>' +
+      (ps.history.length ? '<div class="pz-hist">Gần đây: ' + historyDots(ps.history) + '</div>' : '') + '</div>';
+    h += '<label class="theme-sel"><span>Chủ đề</span><select id="pzTheme">';
+    h += '<option value="all"' + (learn.pzTheme === 'all' ? ' selected' : '') + '>Tất cả (' + PUZZLES.length + ')</option>';
+    THEME_FILTER.forEach(function (t) {
+      var cnt = themeCount(t);
+      if (!cnt) return;
+      h += '<option value="' + t + '"' + (learn.pzTheme === t ? ' selected' : '') + '>' + esc(themeLabel(t)) + ' (' + cnt + ')</option>';
+    });
+    h += '</select></label>';
+    h += '<button type="button" class="btn primary big" data-act="pz-start">Giải câu đố</button>';
+    h += '<p class="hint">Câu đố được chọn quanh Elo hiện tại của bạn. Giải đúng ngay lần đầu để tăng Elo; đi sai, xem đáp án hoặc bỏ qua sẽ giảm Elo. Nước chiếu hết nào cũng được chấp nhận khi lời giải là chiếu hết.</p>';
+    h += '<div class="rush-box"><h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Câu đố tốc độ</h3><p>Giải càng nhiều càng tốt, độ khó tăng dần. Sai 3 lần là kết thúc.</p><div class="btn-grid3">' +
+      '<button type="button" class="btn" data-act="rush-start" data-kind="3"><b>3 phút</b><span>kỷ lục ' + (progress.rush['3'] || 0) + '</span></button>' +
+      '<button type="button" class="btn" data-act="rush-start" data-kind="5"><b>5 phút</b><span>kỷ lục ' + (progress.rush['5'] || 0) + '</span></button>' +
+      '<button type="button" class="btn" data-act="rush-start" data-kind="surv"><b>Sinh tồn</b><span>kỷ lục ' + (progress.rush.surv || 0) + '</span></button></div></div>';
+    h += '<button type="button" class="link-btn reset-link" data-act="pz-reset">Đặt lại Elo và thống kê câu đố</button>';
+    return h;
+  }
+
+  function puzzleStatusHtml(pz, b) {
+    var cls = 'step-status', text = '';
+    if (pz.status === 'intro') text = 'Đối phương vừa đi… Hãy xem kỹ nước đi của họ.';
+    else if (pz.status === 'solve') text = (pz.ply ? 'Đúng rồi! ' : (pz.preSan ? 'Đối phương vừa đi ' + pz.preSan + '. ' : '')) + 'Lượt ' + COLOR_NAMES[b.me] + ' – hãy tìm nước đi tốt nhất!';
+    else if (pz.status === 'reply') { cls += ' ok'; text = 'Đúng! Đối phương đang đáp lại…'; }
+    else if (pz.status === 'wrong') { cls += ' bad'; text = 'Chưa đúng. ' + (pz.rush ? 'Mất một lượt.' : 'Hãy thử lại – câu đố này không còn tính điểm cộng.'); }
+    else if (pz.status === 'reveal') { text = 'Đang trình chiếu lời giải…'; }
+    else if (pz.status === 'done') {
+      if (pz.rush) { cls += ' ok'; text = 'Chính xác! Câu tiếp theo…'; }
+      else if (pz.revealed) { cls += ' bad'; text = 'Đây là lời giải. Elo ' + (pz.delta !== null ? (pz.delta > 0 ? '+' : '') + pz.delta : 'không đổi') + '.'; }
+      else if (pz.solved) { cls += ' ok'; text = 'Chính xác! ' + (pz.delta !== null ? 'Elo ' + (pz.delta > 0 ? '+' : '') + pz.delta + ' → ' + progress.pz.rating + '.' : (pz.rated === false && pz.hint ? 'Giải đúng với gợi ý nên Elo không đổi.' : 'Giải lại không tính điểm.')); }
+      else { cls += ' warn'; text = 'Đã giải xong sau khi mắc lỗi. Elo ' + (pz.delta !== null ? (pz.delta > 0 ? '+' : '') + pz.delta : 'không đổi') + '.'; }
+    }
+    return '<div class="' + cls + '">' + esc(text) + '</div>';
+  }
+
+  function renderPuzzle() {
+    var pz = learn.puzzle, b = learn.board;
+    if (!pz || !b) return renderPuzzlesHub();
+    var p = pz.p, done = pz.status === 'done';
+    var h = crumb([{ text: 'Câu đố', act: 'pz-exit' }, { text: 'Câu đố #' + p.id }]);
+    h += '<div class="pz-head"><span class="pz-elo">Độ khó <b>' + p.rating + '</b></span><span class="pz-me">Elo của bạn <b>' + progress.pz.rating + '</b> · chuỗi ' + progress.pz.streak + '</span></div>';
+    h += puzzleStatusHtml(pz, b);
+    if (done) {
+      h += '<div class="pz-solution"><div class="pzs-label">Lời giải</div><div class="pzs-moves">' + esc(puzzleSolutionText()) + '</div><div class="pzs-themes">' + esc(puzzleThemesText(p)) + '</div></div>';
+      h += '<div class="btn-grid"><button type="button" class="btn primary" data-act="pz-next">Câu đố tiếp theo →</button><button type="button" class="btn" data-act="pz-retry">↻ Giải lại</button>' +
+        '<button type="button" class="btn" data-act="pz-analyze">Phân tích thế này</button><button type="button" class="btn" data-act="pz-exit">Về danh sách</button></div>';
+    } else {
+      var busy = pz.status !== 'solve' && pz.status !== 'wrong';
+      h += '<div class="btn-grid3"><button type="button" class="btn" data-act="pz-hint"' + (busy ? ' disabled' : '') + '><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zm2 13h-4v-1.2l-.8-.6a5 5 0 1 1 5.6 0l-.8.6V15z"/></svg>Gợi ý' + (pz.hint ? ' (' + pz.hint + ')' : '') + '</button>' +
+        '<button type="button" class="btn" data-act="pz-solution"' + (busy ? ' disabled' : '') + '>Xem lời giải</button><button type="button" class="btn" data-act="pz-skip">Bỏ qua</button></div>';
+      h += '<p class="hint">Gợi ý 1 tô sáng quân cần đi (không được cộng Elo), gợi ý 2 chỉ luôn nước đi (tính là chưa giải được).</p>';
+    }
+    return h;
+  }
+
+  function fmtRush(ms) { var s = Math.ceil(ms / 1000), m = Math.floor(s / 60); s = s % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+
+  function renderRush() {
+    var r = learn.rush, pz = learn.puzzle, b = learn.board;
+    if (!r) return renderPuzzlesHub();
+    var kindText = r.kind === 'surv' ? 'Sinh tồn' : r.kind + ' phút';
+    var h = crumb([{ text: 'Câu đố', act: 'rush-quit' }, { text: 'Câu đố tốc độ · ' + kindText }]);
+    var strikes = '';
+    for (var i = 0; i < 3; i++) strikes += '<i class="' + (i < r.strikes ? 'x' : '') + '">✕</i>';
+    h += '<div class="rush-head"><span class="rush-score"><b>' + r.score + '</b>đúng</span>' +
+      (r.timeMs ? '<span class="rush-clock' + (rushRemaining() < 15000 && !r.over ? ' low' : '') + '">' + fmtRush(rushRemaining()) + '</span>' : '<span class="rush-clock">∞</span>') +
+      '<span class="rush-strikes">' + strikes + '</span></div>';
+    if (r.over) {
+      var why = { time: 'Hết giờ!', strikes: 'Sai 3 lần.', done: 'Bạn đã giải hết các câu đố!', quit: 'Đã dừng.' }[r.reason] || '';
+      h += '<div class="result-banner ' + (r.record && r.score ? 'win' : 'draw') + '"><div class="rb-title">' + (r.record && r.score ? 'Kỷ lục mới: ' + r.score + '!' : 'Kết quả: ' + r.score) + '</div><div class="rb-text">' + esc(why) + ' Kỷ lục ' + kindText + ': ' + (progress.rush[r.kind] || 0) + '.</div></div>';
+      h += '<div class="btn-grid"><button type="button" class="btn primary" data-act="rush-start" data-kind="' + r.kind + '">Chơi lại</button><button type="button" class="btn" data-act="rush-quit">Về câu đố</button></div>';
+      if (pz) h += '<div class="pz-solution"><div class="pzs-label">Lời giải câu cuối</div><div class="pzs-moves">' + esc(puzzleSolutionText()) + '</div></div>';
+      return h;
+    }
+    if (pz && b) {
+      h += '<div class="pz-head"><span class="pz-elo">Độ khó <b>' + pz.p.rating + '</b></span></div>';
+      h += puzzleStatusHtml(pz, b);
+    }
+    h += '<div class="btn-grid"><button type="button" class="btn" data-act="pz-skip-rush">Bỏ qua (tính 1 lỗi)</button><button type="button" class="btn danger" data-act="rush-quit">Dừng</button></div>';
+    return h;
+  }
+
+  function renderLearnPanel() {
+    var el = $('cardLearn');
+    if (!el || mode !== 'learn') return;
+    var html;
+    switch (learn.view) {
+      case 'courses': html = renderLearnCourses(); break;
+      case 'lesson': html = renderLesson(); break;
+      case 'puzzles': html = renderPuzzlesHub(); break;
+      case 'puzzle': html = renderPuzzle(); break;
+      case 'rush': html = renderRush(); break;
+      default: html = renderLearnHome();
+    }
+    if (el._html !== html) {
+      var focusId = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : '';
+      el.innerHTML = html; el._html = html;
+      if (focusId) { var f = $(focusId); if (f) f.focus(); }
+    }
+  }
+
+  // ---------- learn mode: pointer & wiring ----------
+  function learnPointerDown(e, i) {
+    var b = learn.board;
+    if (!b) return;
+    var st = learn.view === 'lesson' ? curStep() : null;
+    if (st && st.t === 'find') { e.preventDefault(); lessonFindClick(i); return; }
+    if (!learnCanMove()) return;
+    var pc = b.pos[i], mine = pc && colorOf(pc) === b.me;
+    if (b.sel >= 0 && b.sel !== i && !mine) {
+      var from = b.sel;
+      b.sel = -1;
+      e.preventDefault();
+      if (!learnMoveFromTo(from, i)) render();
+      return;
+    }
+    if (mine) {
+      e.preventDefault();
+      drag = { source: 'learn', from: i, piece: pc, x0: e.clientX, y0: e.clientY, moved: false, pointerId: e.pointerId, wasSelected: b.sel === i };
+      b.sel = i;
+      render();
+      try { if (boardEl.setPointerCapture && e.pointerId !== undefined) boardEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      return;
+    }
+    if (b.sel >= 0) { b.sel = -1; render(); }
+  }
+
+  function learnPointerUp(d, e) {
+    var b = learn.board;
+    if (!b) return;
+    if (!d.moved) { if (d.wasSelected) b.sel = -1; render(); return; }
+    var to = indexFromPoint(e.clientX, e.clientY);
+    b.sel = -1;
+    if (to < 0 || to === d.from) { render(); return; }
+    if (!learnMoveFromTo(d.from, to)) render();
+  }
+
+  function bindLearn() {
+    on('cardLearn', 'click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!btn || btn.disabled) return;
+      var act = btn.getAttribute('data-act');
+      switch (act) {
+        case 'go': learnGo(btn.getAttribute('data-view') || 'home'); break;
+        case 'toggle-course': learn.course = learn.course === btn.getAttribute('data-course') ? null : btn.getAttribute('data-course'); learn.finished = null; renderLearnPanel(); break;
+        case 'open-lesson': openLesson(btn.getAttribute('data-course'), btn.getAttribute('data-lesson')); break;
+        case 'lesson-exit': lessonExit(); break;
+        case 'step-next': lessonNext(); break;
+        case 'step-prev': lessonPrev(); break;
+        case 'step-retry': lessonRetry(); break;
+        case 'step-hint': lessonHint(); break;
+        case 'quiz': lessonQuiz(parseInt(btn.getAttribute('data-i'), 10)); break;
+        case 'pz-start': startPuzzle(pickPuzzle(), {}); break;
+        case 'pz-next': puzzleNext(); break;
+        case 'pz-retry': puzzleRetry(); break;
+        case 'pz-hint': puzzleHint(); break;
+        case 'pz-solution': puzzleShowSolution(); break;
+        case 'pz-skip': puzzleSkip(); break;
+        case 'pz-skip-rush': if (learn.rush && !learn.rush.over && learn.puzzle && (learn.puzzle.status === 'solve' || learn.puzzle.status === 'intro')) rushStrike(); break;
+        case 'pz-exit': puzzleExit(); break;
+        case 'pz-analyze': analyzeLearnPosition(); break;
+        case 'pz-reset': if (window.confirm('Đặt lại Elo câu đố, thống kê và kỷ lục câu đố tốc độ?')) resetPuzzleStats(); break;
+        case 'rush-start': startRush(btn.getAttribute('data-kind')); break;
+        case 'rush-quit': rushQuit(); break;
+        default: break;
+      }
+    });
+    on('cardLearn', 'change', function (e) {
+      if (e.target && e.target.id === 'pzTheme') { learn.pzTheme = e.target.value; saveProgress(); renderLearnPanel(); }
+    });
   }
 
   // ===========================================================================
@@ -4592,25 +6190,28 @@ function EngineModule() {
   }
 
   function setMode(m) {
-    if (m !== 'analysis' && m !== 'blitz') return;
+    if (m !== 'analysis' && m !== 'blitz' && m !== 'learn') return;
     if (mode === m) return;
     closePromotion();
-    if (m === 'analysis') {
+    if (mode === 'learn') leaveLearnMode();
+    if (m !== 'blitz') {
       if (game && !game.over && !game.paused && !game.waiting) {
         pauseGame();
         toast('Ván cờ chớp đã tạm dừng. Quay lại tab “Cờ chớp” để chơi tiếp.');
       }
       stopHints();
-    } else {
+    }
+    if (m !== 'analysis') {
       clearTimeout(autoTimer);
       freezeAnalysis();
       selected = -1;
-      Engines.slot('play').ensure();
+      if (m === 'blitz') Engines.slot('play').ensure();
     }
     mode = m;
     settings.mode = m;
     sugg.selected = null; sugg.hover = null;
     save();
+    if (m === 'learn') learnResume();
     renderAll();
     if (m === 'analysis') scheduleAuto();
   }
@@ -4751,6 +6352,10 @@ function EngineModule() {
       if (lastPointerType === 'touch' || lastPointerType === 'pen' || drag) return;
       if (mode === 'blitz') {
         if (game && (game.premove || game.sel >= 0)) { game.premove = null; game.sel = -1; renderAll(); }
+        return;
+      }
+      if (mode === 'learn') {
+        if (learn.board && learn.board.sel >= 0) { learn.board.sel = -1; render(); }
         return;
       }
       var i = indexFromEvent(e);
@@ -4988,6 +6593,11 @@ function EngineModule() {
       var tag = (e.target && e.target.tagName) || '';
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
       var key = e.key || '';
+      if (mode === 'learn') {
+        if (key === 'Escape') { closePromotion(); if (learn.board) { learn.board.sel = -1; render(); } }
+        else if ((key === 'Enter' && tag !== 'BUTTON') || key === 'ArrowRight') { if (learnContinue()) e.preventDefault(); }
+        return;
+      }
       if (mode === 'blitz') {
         if (!game) return;
         var cur = viewIndex(game), last = game.fens.length - 1;
@@ -5004,6 +6614,7 @@ function EngineModule() {
       else if (key === 'Escape') { closePromotion(); setTool('move'); }
     });
     window.addEventListener('beforeunload', function () { saveGame(); });
+    bindLearn();
   }
 
   // ===========================================================================
@@ -5048,7 +6659,7 @@ function EngineModule() {
       if (typeof u.panelW === 'number' && u.panelW >= PW_MIN && u.panelW <= PW_LIMIT) d.ui.panelW = Math.round(u.panelW);
       if (typeof u.suggH === 'number' && u.suggH >= SH_MIN && u.suggH <= SH_MAX) d.ui.suggH = Math.round(u.suggH);
     }
-    d.mode = st.mode === 'blitz' ? 'blitz' : 'analysis';
+    d.mode = st.mode === 'blitz' ? 'blitz' : (st.mode === 'learn' ? 'learn' : 'analysis');
     return d;
   }
 
@@ -5111,8 +6722,9 @@ function EngineModule() {
     history = [cloneState(state)];
     hIndex = 0;
     restoreGame();
+    initLearn();
     applyLayoutPrefs();
-    mode = settings.mode === 'blitz' ? 'blitz' : 'analysis';
+    mode = settings.mode === 'blitz' ? 'blitz' : (settings.mode === 'learn' ? 'learn' : 'analysis');
     Engines.onChange(function () {
       renderEnginePill();
       var ready = Engines.slot('analysis').ready();
@@ -5188,7 +6800,19 @@ function EngineModule() {
     fmtClock: fmtClock,
     skillPick: skillPick,
     classify: classify,
-    winProb: winProb
+    winProb: winProb,
+    learn: function () { return learn; },
+    learnProgress: function () { return progress; },
+    puzzles: function () { return PUZZLES; },
+    openLesson: openLesson,
+    startPuzzle: startPuzzle,
+    pickPuzzle: pickPuzzle,
+    learnMove: learnMove,
+    learnMoveFromTo: function (a, b) { return learnMoveFromTo(sqIndex(a), sqIndex(b)); },
+    lessonFindClick: function (sq) { lessonFindClick(sqIndex(sq)); },
+    lessonQuiz: lessonQuiz,
+    lessonNext: lessonNext,
+    startRush: startRush
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
